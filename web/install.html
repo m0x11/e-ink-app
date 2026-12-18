@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Max Ink · Private setup</title><style>/* CSS */
+article{max-width:840px;padding:30px 20px;margin:auto}article section{padding:24px;margin:14px 0;border-radius:14px;background:white}#tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(133px,1fr));gap:6px;margin:14px 0}#tiles button{display:block;background:#f5f4ed;padding:7px;border:3px solid transparent}#tiles button.selected{border-color:var(--red)}#tiles img{width:100%;display:block;margin-bottom:6px}#log{background:#242321;color:white;position:sticky;top:8px;padding:14px 16px;border-radius:10px;overflow-wrap:anywhere;z-index:1;box-shadow:0 6px 20px #0001}#log.bad{background:#90251d;color:white!important}#log a{color:white}#activate{margin-top:15px}button{margin:3px}
+</style></head><body>
+<header><div class="logo"><i></i>Max Ink</div><strong>Private setup</strong></header>
+<article><h1>Set up the gift.</h1><p>Use desktop Chrome. Connect the 2026 Billboard badge by USB, switch it on, close any serial monitors and wait for the panel to finish refreshing. This page runs locally and never sends files to a server.</p>
+<div role="status" id="log">Ready to read the badge.</div>
+<section><h2>01 &nbsp; Read the badge</h2><p>This pauses the Hackaday menu and reads the MicroPython filesystem, including settings. Keep the private backup off GitHub. No files change during this step.</p>
+<button class="dark" id="read">Choose USB port</button><button id="cancel" disabled>Restart without installing</button></section>
+<section><h2>02 &nbsp; Save the originals</h2><p>Save a private copy of every accessible file. The next step unlocks when the saved file matches the verified copy.</p><button id="backup" class="outline" disabled>Save private backup</button></section>
+<section><h2>03 &nbsp; Choose the only original print</h2><p>Select the red artwork with two hands from the thumbnails below. The launcher will open this exact file on the badge.</p><div id="tiles"></div>
+<p id="pickLabel">Waiting for gallery…</p><button class="outline" id="pair" disabled>Save private pairing file</button><p class="muted">Give Max the pairing file separately. It contains the Bluetooth signing key and a local preview of the selected print. Keep it private.</p></section>
+<section><h2>04 &nbsp; Activate Gallery and Dashboard</h2>
+<p>This adds a /maxink directory, moves the original startup file intact to /maxink/hackaday.py and switches to a new launcher. All original apps and artwork stay on the badge. Restoring the old menu requires the recovery script. Keep USB power connected until restart.</p>
+<label class="check"><input type="checkbox" id="approve" disabled>I have the private backup and key. Switch startup to Max Ink.</label>
+<button id="activate" class="primary" disabled>Install and restart</button></section></article>
+<script>/* ENGINE */</script><script>/* INSTALL */</script></body></html>

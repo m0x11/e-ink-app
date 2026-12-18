@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Max Ink — Studio</title><style>:root{--bg:#f3f2ed;--ink:#201f1c;--red:#c93123;--line:#d8d7ce;--muted:#696962;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg)}
+*{box-sizing:border-box}body,h1,h2,h3,p{margin:0}body{font-size:14px}button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;background:none;border:1px solid transparent;border-radius:8px;padding:10px 13px;font-weight:570;transition:background .15s}button:disabled{opacity:.45;cursor:default}button:enabled:hover{background:#0000000b}button:focus-visible{outline:2px solid var(--red)}.dark,.active{color:white;background:var(--ink)}button.dark:hover,button.active:hover{background:#393733}button.primary{background:var(--red);color:white;padding:14px 25px;font-size:16px}button.primary:hover{background:#a02317}.outline{border-color:#c8c7bf;background:white}
+header,.bar,.row,.logo,nav,.actions,.tools,.topline,.swatches{display:flex;align-items:center;gap:8px}header,.bar,.topline{justify-content:space-between}header{height:77px;background:#fffefa;padding:0 4vw;border-bottom:1px solid var(--line)}.logo{font-size:24px;letter-spacing:-1.2px;font-weight:720;gap:13px}.logo i{width:25px;height:23px;background:var(--red);transform:skewY(-12deg);box-shadow: -3px 3px 0 white,-5px 5px 0 var(--ink)}nav{background:#efeee9;padding:4px;gap:1px;border-radius:11px}nav button{padding:9px 21px}.dot,.swatches i{display:inline-block;border-radius:50%;width:9px;height:9px;background:#b9b9b2;margin-right:8px}.connected .dot{background:#328456}
+main{display:grid;grid-template-columns:minmax(0,1fr) 336px;max-width:1670px;margin:auto}.desk{padding:36px clamp(24px,4vw,79px);width:100%;max-width:min(1130px,calc((100vh - 280px) * 1.42857 + 8vw));min-width:min(100%,520px);align-self:start;margin:0 auto;position:sticky;top:0}.topline,.bar{margin-bottom:14px}.topline span:last-child,code,#status,.muted,output,#hint,#watchInfo{font-size:12px;color:var(--muted);line-height:1.55}.topline span:last-child,code,output{font-family:ui-monospace,Menlo,monospace}.topline span:first-child{font-size:16px;font-weight:600;letter-spacing:-.4px}
+#paper{overflow:hidden;background:white;box-shadow:0 2px 6px #1e1b130c,0 15px 36px #1e1b1310;position:relative;aspect-ratio:10/7;margin-bottom:20px;touch-action:none}canvas{display:block;width:100%;height:auto}#handle{border:1.5px dashed #4671cb;position:absolute;pointer-events:none}#handle span{position:absolute;right:-2px;bottom:-2px;width:14px;height:14px;background:white;border:2px solid #4671cb;border-radius:50%;cursor:nwse-resize;pointer-events:auto}#empty{position:absolute;inset:0;text-align:center;align-content:center;background:white}.printicon{font-size:clamp(34px,6vw,90px);color:var(--red)}h1{font:normal clamp(24px,4.6vw,60px) Georgia,serif;letter-spacing:-.04em}#empty p{margin:10px auto 19px;color:var(--muted)}.swatches{gap:4px}.swatches i{margin:0;height:15px;width:15px;background:white;border:1px solid #0002}.swatches i:first-child{background:#141414}.swatches i:last-child{background:#ce2326}.buttons{margin-top:24px;justify-content:flex-end}#status{text-align:right;min-height:20px}
+aside{background:#fffefa;border-left:1px solid var(--line);min-height:calc(100vh - 77px);padding:29px 24px}h2{font-weight:650;font-size:22px;letter-spacing:-.8px}h3{font-weight:600;font-size:16px}hr{border:0;border-top:1px solid var(--line);margin:21px 0}p{line-height:1.55;margin:12px 0}.tools{flex-wrap:wrap;gap:6px}.tools button{font-size:13px;background:#efeee9;padding:8px 10px}.row{align-items:flex-end}.row>*{flex:1;min-width:0}label{display:block;color:#655f56;font-size:12px;font-weight:550;margin-top:16px}label.check{display:flex;gap:10px;align-items:center;margin:15px 0}textarea,input:not([type=checkbox]),select{width:100%;padding:9px 8px;border:1px solid var(--line);border-radius:6px;background:white;display:block;color:var(--ink);font-size:14px;font-weight:400;margin-top:6px;min-width:0}input[type=range]{accent-color:var(--red);padding:0;margin:10px 0}textarea{resize:vertical}output{float:right}#editor .row:last-child{margin-top:14px}#editor button{font-size:12px;padding:8px 4px}#values{font:13px/1.6 monospace;margin:15px 0}#dataError,.bad{color:var(--red)!important}
+dialog{max-width:min(460px,92vw);border:0;border-radius:15px;padding:28px;color:var(--ink);box-shadow:0 24px 90px #0003}dialog::backdrop{background:#1d1a1566;backdrop-filter:blur(3px)}.close{float:right;font-size:20px;padding:1px 8px}[hidden]{display:none!important}
+@media(max-width:840px){header{height:auto;min-height:74px;flex-wrap:wrap;padding:15px 4vw}main{display:block}.desk{position:relative;max-width:100%;padding:24px 4vw 12px}aside{min-height:auto;border:0;border-top:1px solid var(--line);padding:20px 5vw 40px}.buttons{margin:15px 0 0}.logo{font-size:21px}}
+@media(max-width:620px){nav{order:3;width:100%}nav button{flex:1}.actions{gap:1px}#empty p{font-size:12px;margin:7px auto}.swatches{display:none}#hint{font-size:11px}}
+</style></head>
+<body>
+<header><div class="logo"><i></i>Max Ink</div>
+<nav><button id="gallery">Gallery</button><button id="dashboard" class="active">Dashboard</button></nav>
+<div class="actions"><button id="help">Guide</button><button id="connect" class="outline"><span class="dot"></span>Connect</button></div></header>
+<main>
+<section class="desk">
+<div class="topline"><span id="modeTitle">Dashboard</span><span>960 × 672 &nbsp; / &nbsp; 3 INKS</span></div>
+<div id="paper"><canvas width="960" height="672" id="screen" aria-label="Badge display preview"></canvas>
+<div id="empty" hidden><div class="printicon">✳</div><h1>Original print</h1><p>The original artwork lives on your badge.<br>Drop a new image here to make a print.</p><button class="dark" id="choose">Choose image</button></div>
+<div id="handle" hidden><span></span></div></div>
+<div class="bar"><span id="hint">Drag layers to arrange. Pull the corner to resize.</span><span class="swatches"><i></i><i></i><i></i></span></div>
+<div class="bar buttons"><button class="outline" id="export">Export</button><button id="send" class="primary">Send to badge ↗</button></div>
+<p id="status" role="status" aria-live="polite">Preview only · Changes stay in this browser.</p>
+</section>
+<aside>
+<section id="photo" hidden><h2>Gallery</h2><p class="muted">One original on the badge, plus your six most recent prints.</p>
+<div class="row"><button class="outline" id="original">Original</button><button class="dark" id="open">＋ Image</button></div>
+<div id="tune" hidden><hr><div class="row"><label>Crop<select id="fit"><option value="cover">Fill</option><option value="contain">Fit</option></select></label><button class="outline" id="rotate">Rotate ↻</button></div>
+<label>Halftone<select id="style"><option value="diffuse">Fine grain</option><option value="ordered">Ordered</option><option value="dots">Newsprint</option><option value="flat">Solid</option></select></label>
+<div id="sliders"></div><button id="resetPhoto">Reset adjustments</button></div>
+<hr><p class="muted">Press Menu − on the badge for the original. Use A and B to browse prints. The original never gets replaced.</p></section>
+<section id="design"><div class="bar"><h2>Layout</h2><button id="undo" title="Undo edit">↶ Undo</button></div>
+<div class="tools" id="tools"><button data-add="text">T&nbsp; Text</button><button data-add="box">■ Box</button><button data-add="circle">● Oval</button><button data-add="meter">▥ Meter</button><button data-add="image">＋ Image</button></div>
+<label>Layers<select id="layers"></select></label><div id="editor"></div>
+<hr><div class="bar"><h3>Live data</h3><button id="dataBtn" class="outline">Edit &amp; sync</button></div>
+<p class="muted">Use <code>{{name}}</code> or any JSON field in text. Meters accept 0–100.</p>
+<hr><div class="row"><button id="load" class="outline">Import</button><button id="save" class="outline">Save layout</button></div><div class="bar"><button id="sample">Example</button><button id="clear">Start blank</button></div></section>
+</aside></main>
+<input type="file" hidden id="file" accept="image/*,.heic,.heif"><input type="file" hidden id="json" accept=".json"><input type="file" hidden id="key" accept=".json">
+<dialog id="guide"><form method="dialog"><button aria-label="Close" class="close">×</button></form><h2>Hi, Max.</h2>
+<p>Gallery opens with the original print. Drop an image, choose a halftone, and drag to crop. For HEIC on an unsupported browser, export a JPEG from Preview first.</p>
+<p>Dashboard is a free canvas. Add, drag and resize layers. Arrow keys nudge the selection. Shift moves ten pixels. Use the layer list for covered objects.</p>
+<p><b>To send</b>, use Chrome on a computer with Bluetooth. Open this file locally or serve it over HTTPS or localhost. Click Connect, choose your private pairing JSON, then select Max Ink. A transfer can take a few minutes. Wait for the display to finish flashing.</p>
+<p><b>Buttons</b> · Menu − returns to the original. A and B cycle prints. Menu + shows the last dashboard. Switching off saves power and leaves the last completed image visible. Starting up opens the original.</p>
+<p>For automation, open Edit &amp; sync. Keep the computer nearby with this tab open. Layouts are stored locally when your browser allows it. Use Save layout to keep a portable copy.</p></dialog>
+<dialog id="dataDialog"><form method="dialog"><button class="close" aria-label="Close">×</button></form><h2>Live data</h2>
+<p>Use a JSON object. Match keys with <code>{{fields}}</code> in your layout. <code>{{date}}</code> and <code>{{clock}}</code> use this computer’s time at render.</p>
+<textarea id="values" rows="9" spellcheck="false"></textarea><div class="row"><button class="dark" id="apply">Apply</button><button class="outline" id="dataSave">Export data</button></div>
+<hr><h3>Watch a file</h3><p>Let an agent edit a local JSON file. This tab checks once a minute. Sending is optional and only runs while connected.</p>
+<label class="check"><input type="checkbox" id="auto">Send changed dashboards automatically</label>
+<button id="watch" class="outline">Choose JSON file</button><p id="watchInfo"></p><p id="dataError" role="alert"></p></dialog>
+<dialog id="exports"><form method="dialog"><button class="close" aria-label="Close">×</button></form><h2>Export print</h2><p>PNG is a preview. An .ink file is a full-resolution badge frame for the command line.</p><div class="row"><button class="outline" id="png">Save PNG</button><button class="dark" id="binary">Save .ink</button></div></dialog>
+<script>'use strict';
+const W=960,H=672,PLANE=W*H/8,RED='#ce2326',BLACK='#141414',WHITE='#ffffff';
+const $=id=>document.getElementById(id), utf=new TextEncoder();
+function canvas(w=W,h=H){ const c=document.createElement('canvas'); c.width=w;c.height=h;return c }
+function bytes64(bytes) {
+  let result='';
+  for(let i=0;i<bytes.length;i+=24576) result+=btoa(String.fromCharCode(...bytes.subarray(i,i+24576)));
+  return result;
+}
+function un64(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
+function hex(b){return Array.from(b,x=>x.toString(16).padStart(2,'0')).join('')}
+function download(name,data,mime='application/octet-stream'){
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([data],{type:mime})); a.download=name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+const clamp=(x,min=0,max=1)=>Math.min(max,Math.max(min,x));
+const bayer=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+function quantize(data,w,h,opts={}){
+  const {contrast=100,exposure=0,red=100,style='diffuse'}=opts;
+  const errors=new Float32Array((w+2)*4);
+  for(let y=0;y<h;y++){
+    const dir=(y&1)?-1:1, row=(y&1)*(w+2)*2, below=(1-(y&1))*(w+2)*2;
+    errors.fill(0,below,below+(w+2)*2);
+    for(let n=0;n<w;n++){
+      const x=dir>0?n:w-1-n,i=4*(y*w+x),r=data[i],g=data[i+1],b=data[i+2];
+      // Treat neutral tones as a mixture of black and paper. Red pigment
+      // competes with paper for the lighter portion of saturated pixels.
+      let a=clamp((r-Math.max(g,b)-14)/214 *red/100);
+      let l=clamp((((.26*r+.64*g+.10*b)/255-.5)*contrast/100)+.5+exposure/100-.23*a,0,1-a);
+      let ink=0;
+      if(style==='diffuse'){
+        const j=row+(x+1)*2,k=below+(x+1)*2;
+        l+=errors[j];a+=errors[j+1];
+        ink=a>l && a>1-l-a ? 2 : l>1-l-a?0:1;
+        for(let t=0;t<2;t++){
+          const e=(t?a-(ink===2):l-(ink===0))/16;
+          errors[j+dir*2+t]+=7*e;errors[k-dir*2+t]+=3*e;errors[k+t]+=5*e;errors[k+dir*2+t]+=e;
+        }
+      }else{
+        const dx=(x%6)-2.5,dy=(y%6)-2.5;
+        const threshold=style==='dots'?clamp((dx*dx+dy*dy)/14,.02,.98):style==='ordered'?(bayer[(y%4)*4+x%4]+.5)/16:.5;
+        ink=threshold<a?2:threshold<a+l?0:1;
+      }
+      data[i]=ink===2?206:ink===1?20:255;
+      data[i+1]=ink===2?35:ink===1?20:255;
+      data[i+2]=ink===2?38:ink===1?20:255;data[i+3]=255;
+    }
+  }
+  return data
+}
+function frame(data){
+  const out=new Uint8Array(PLANE*2);
+  for(let p=0;p<W*H;p++){
+    if(data[4*p+1]>128)continue;
+    out[(p>>3)+(data[4*p]>128?PLANE:0)] |= 128>>(p&7);
+  }
+  return out
+}
+function paintPhoto(ctx,img,o,w=W,h=H){
+  const flip=o.rotation%180!==0,iw=flip?img.height:img.width,ih=flip?img.width:img.height;
+  const scale=(o.fit==='contain'?Math.min:Math.max)(w/iw,h/ih)*o.zoom/100;
+  ctx.save();ctx.fillStyle=WHITE;ctx.fillRect(0,0,w,h);
+  ctx.translate(w/2+o.x*w/100,h/2+o.y*h/100);
+  ctx.rotate(o.rotation*Math.PI/180);ctx.scale(scale,scale);
+  ctx.drawImage(img,-img.width/2,-img.height/2);ctx.restore();
+  let pixels=ctx.getImageData(0,0,w,h);quantize(pixels.data,w,h,o);ctx.putImageData(pixels,0,0)
+}
+const defaults=()=>({rotation:0,x:0,y:0,zoom:100,contrast:110,exposure:0,red:105,style:'diffuse',fit:'cover'});
+const fonts={Grotesk:'Arial, sans-serif',Editorial:'Georgia, serif',Mono:'Menlo, monospace'};
+function layer(type,x,y,w,h,props={}){
+  return {type,x,y,w,h,color:BLACK,text:'Text',size:42,font:'Grotesk',align:'left',bold:false,...props}
+}
+function demo(){
+  const text=(x,y,w,h,text,size,props={})=>layer('text',x,y,w,h,{text,size,...props});
+  const rule=y=>layer('box',44,y,872,3);
+  const mono={font:'Mono',bold:true};
+  return {version:1,data:{name:'Max',headline:'Out of office.',next:'Coffee with friends',time:'10 AM',note:'A good day to make something.',progress:72},layers:[
+    layer('circle',45,43,26,26,{color:RED}),text(85,38,380,41,'{{name}}   /   DAILY',25,mono),
+    text(492,38,423,41,'{{date}}',25,{...mono,align:'right'}),rule(99),
+    text(36,127,891,150,'{{headline}}',118,{font:'Editorial'}),
+    text(46,288,867,60,'{{note}}',40),rule(393),
+    text(46,428,350,40,'UP NEXT',24,{...mono,color:RED}),
+    text(44,475,660,77,'{{next}}',56,{bold:true}),
+    text(686,475,230,77,'{{time}}',52,{bold:true,color:RED,align:'right'}),
+    layer('meter',46,595,870,26,{color:RED,text:'{{progress}}'})
+  ]}
+}
+function interpolate(str,data,now=new Date()){
+  const d={...data,date:now.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}).toUpperCase(),clock:now.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})};
+  return String(str).replace(/\{\{([\w.-]+)\}\}/g,(_,k)=> Object.hasOwn(d,k)?String(d[k]):'—')
+}
+const imageCache=new Map();
+async function decode(src){
+  const img=new Image();img.src=src;await img.decode();return img
+}
+function validate(doc){
+  if(doc?.version!==1||!Array.isArray(doc.layers)||doc.layers.length>300||!doc.data||Array.isArray(doc.data)||typeof doc.data!=='object')throw Error('Choose a Max Ink layout JSON file.');
+  for(const l of doc.layers){
+    if(!l||!['text','box','circle','meter','image'].includes(l.type)||![l.x,l.y,l.w,l.h,l.size].every(Number.isFinite)||l.w<1||l.h<1||Math.max(l.w,l.h)>4000||l.size<1||l.size>1000||![BLACK,WHITE,RED].includes(l.color)||typeof l.text!=='string'||!Object.hasOwn(fonts,l.font)||!['left','center','right'].includes(l.align))throw Error('Invalid layer in layout.');
+    if(l.type==='image' && !/^data:image\/png;base64,[a-zA-Z0-9+/=]+$/.test(l.src)) throw Error('Images must be embedded PNGs.')
+  }
+  return doc
+}
+async function assets(doc){
+  for(const l of doc.layers)if(l.type==='image'&&!imageCache.has(l.src))imageCache.set(l.src,await decode(l.src));
+}
+function drawLayout(ctx,doc,now=new Date()){
+  ctx.fillStyle=WHITE;ctx.fillRect(0,0,W,H);
+  for(const l of doc.layers){
+    const {x,y,w,h,size,color}=l;
+    ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();ctx.fillStyle=color;
+    const content=interpolate(l.text,doc.data,now);
+    if(l.type==='box')ctx.fillRect(x,y,w,h);
+    if(l.type==='circle'){ctx.beginPath();ctx.ellipse(x+w/2,y+h/2,w/2,h/2,0,0,2*Math.PI);ctx.fill()}
+    if(l.type==='meter'){
+      ctx.strokeStyle=color;ctx.lineWidth=3;ctx.strokeRect(x+1.5,y+1.5,w-3,h-3);
+      ctx.fillRect(x,y,w*clamp(parseFloat(content)/100||0),h);
+    }
+    if(l.type==='image'){
+      const img=imageCache.get(l.src);
+      if(img)ctx.drawImage(img,x,y,w,h)
+    }
+    if(l.type==='text'){
+      ctx.font=(l.bold?'bold ':'')+size+'px '+fonts[l.font];ctx.textBaseline='middle';ctx.textAlign=l.align;
+      const lines=content.split('\n'),step=size*1.1;
+      lines.forEach((line,i)=>ctx.fillText(line,x+w*({left:0,center:.5,right:1}[l.align]),y+h/2+(i-(lines.length-1)/2)*step,w));
+    }
+    ctx.restore();
+  }
+  // Map antialiasing to physical inks without dithering text edges.
+  const pixels=ctx.getImageData(0,0,W,H),d=pixels.data;
+  for(let i=0;i<d.length;i+=4){
+    const ink=d[i+1]>140?0:d[i]>128?2:1;
+    d[i]=ink===2?206:ink===1?20:255;d[i+1]=ink===2?35:ink===1?20:255;d[i+2]=ink===2?38:ink===1?20:255;
+  }
+  ctx.putImageData(pixels,0,0);
+}
+</script><script>const uuid=n=>'771ec80'+n+'-88af-4903-9747-07bc2dd9c61c';
+const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function packet(key,nonce,mode,body){
+  const cryptoKey=await crypto.subtle.importKey('raw',key,{name:'HMAC',hash:'SHA-256'},false,['sign']);
+  const input=new Uint8Array(nonce.length+1+body.length);input.set(nonce);
+  input[nonce.length]=mode.charCodeAt(0);input.set(body,nonce.length+1);
+  const mac=new Uint8Array(await crypto.subtle.sign('HMAC',cryptoKey,input));
+  const output=new Uint8Array(body.length+33);output.set(input.subarray(nonce.length));output.set(mac,1+body.length);return output;
+}
+class Link {
+  async connect(key,onClose){
+    const device=await navigator.bluetooth.requestDevice({filters:[{services:[uuid(1)]}]});
+    this.device=device;this.key=key;
+    device.addEventListener('gattserverdisconnected',()=>{if(device===this.device){this.device=null;onClose()}},{once:true});
+    try{
+      const server=await device.gatt.connect();
+      const service=await server.getPrimaryService(uuid(1));
+      this.rx=await service.getCharacteristic(uuid(2));this.status=await service.getCharacteristic(uuid(3));
+    }catch(e){device.gatt.disconnect();throw e}
+  }
+  async read(){
+    const v=await this.status.readValue(),bytes=new Uint8Array(v.buffer,v.byteOffset,v.byteLength);
+    return [String.fromCharCode(bytes[0]),bytes.slice(1)]
+  }
+  async send(mode,body,progress){
+    const [state,nonce]=await this.read();
+    if(nonce.length!==12||!'RKEF'.includes(state))throw Error('Reconnect the badge to start a new transfer.');
+    const bytes=await packet(this.key,nonce,mode,body);
+    let pos=0,step=180;
+    while(pos<bytes.length){
+      for(let block=0;block<8&&pos<bytes.length;block++){
+        const part=bytes.slice(pos,pos+step);
+        try{await this.rx.writeValueWithResponse(part)}
+        catch(e){if(pos===0&&step>20){step=20;continue}throw e}
+        pos+=part.length;
+      }
+      let ok=false;
+      for(let attempt=0;attempt<120;attempt++){
+        const [code,rest]=await this.read();
+        if(code==='P'&&Number(new TextDecoder().decode(rest))===pos&&pos<bytes.length){ok=true;break}
+        if(code!=='P'&&hex(rest)!==hex(nonce)){
+          if(code==='K'&&pos===bytes.length){ok=true;break}
+          if(code==='F')throw Error('The badge could not save this print. Check free space.');
+          throw Error('Badge rejected the transfer. Check the pairing file.');
+        }
+        await delay(70);
+      }
+      if(!ok)throw Error('Transfer timed out. Reconnect and retry.');
+      progress(Math.round(pos*100/bytes.length));
+    }
+  }
+}
+</script><script>const screenCanvas=$('screen'),ctx=screenCanvas.getContext('2d',{willReadFrequently:true}),link=new Link();
+let doc=demo(),mode='dashboard',selected=-1,undo=[],photo=null,o=defaults(),drag=null,photoTarget='gallery',profile=null,online=false,sending=false;
+let watchHandle,watchId,lastFrame='',pendingSave=false;
+function notice(text,bad=false){$('status').textContent=text;$('status').classList.toggle('bad',bad)}
+const fail=e=>{if(e.name!=='AbortError'&&e.name!=='NotFoundError')notice(e.message||String(e),true)};
+function historyPoint(){
+  undo.push({data:{...doc.data},version:1,layers:doc.layers.map(l=>({...l}))});
+  if(undo.length>35)undo.shift();$('undo').disabled=false;
+}
+function persist(){
+  try{localStorage.setItem('max-ink.v1',JSON.stringify(doc))}catch{notice('Browser storage unavailable or full. Use Save layout to keep a copy.',true)}
+}
+function draw(){
+  const g=mode==='gallery',empty=g&&!photo;
+  $('empty').hidden=!empty;$('export').disabled=empty;
+  $('send').textContent=sending?'Sending…':empty?'Show original ↗':'Send to badge ↗';
+  $('hint').textContent=g?(photo?'Drag to position your photo.':'Original artwork · Stored on the badge'):'Drag layers to arrange. Pull a corner to resize.';
+  if(g&&photo)paintPhoto(ctx,photo,o);
+  else if(g){ctx.fillStyle=WHITE;ctx.fillRect(0,0,W,H);if(profile?.art){const img=imageCache.get(profile.art);if(img){ctx.drawImage(img,0,0,W,H);$('empty').hidden=true}}}
+  else drawLayout(ctx,doc);
+  const l=doc.layers[selected],h=$('handle');h.hidden=g||!l;
+  if(!h.hidden)Object.assign(h.style,{left:100*l.x/W+'%',top:100*l.y/H+'%',width:100*l.w/W+'%',height:100*l.h/H+'%'});
+}
+function setMode(m){
+  mode=m;
+  for(const k of ['dashboard','gallery'])$(k).classList.toggle('active',m===k);
+  $('modeTitle').textContent=m==='gallery'?'Gallery':'Dashboard';
+  $('photo').hidden=m!=='gallery';$('design').hidden=m!=='dashboard';$('tune').hidden=!photo;draw()
+}
+function fields(){
+  $('layers').replaceChildren(new Option('Select a layer…','-1'));
+  doc.layers.forEach((l,i)=>$('layers').add(new Option((i+1)+' · '+l.type+(l.type==='text'?' / '+l.text.slice(0,26):''),i)));
+  $('layers').value=selected;$('editor').replaceChildren();$('undo').disabled=!undo.length;
+  const l=doc.layers[selected];if(!l)return;
+  const row=()=>{let r=document.createElement('div');r.className='row';$('editor').append(r);return r};
+  function field(container,key,label,choices,low,high){
+    const wrapper=document.createElement('label');wrapper.textContent=label;
+    const el=document.createElement(choices?'select':key==='text'?'textarea':'input');
+    if(choices)for(const [k,v] of Object.entries(choices))el.add(new Option(v,k));
+    else if(key!=='text'){el.type='number';el.min=low;el.max=high}
+    el.value=l[key];el.id='prop-'+key;
+    el.onfocus=()=>{pendingSave=false};
+    el.oninput=()=>{
+      if(!pendingSave){historyPoint();pendingSave=true}
+      if(el.type==='number'&&el.value==='')return;
+      l[key]=el.type==='number'?clamp(+el.value,low,high):key==='bold'?el.value==='true':el.value;draw()
+    };
+    el.onchange=()=>{pendingSave=false;el.value=l[key];persist();if(key==='text')$('layers').options[selected+1].textContent=(selected+1)+' · '+l.type+' / '+l.text.slice(0,26)};
+    wrapper.append(el);container.append(wrapper)
+  }
+  if(['text','meter'].includes(l.type))field(row(),'text',l.type==='text'?'Text or {{field}}':'Value or {{field}}');
+  if(l.type==='text'){
+    let r=row();field(r,'font','Font',{Grotesk:'Grotesk',Editorial:'Editorial',Mono:'Mono'});field(r,'size','Size',null,1,1000);
+    r=row();field(r,'bold','Weight',{false:'Regular',true:'Bold'});field(r,'align','Align',{left:'Left',center:'Center',right:'Right'});
+  }
+  if(l.type!=='image')field(row(),'color','Ink',{[BLACK]:'Ink black',[RED]:'Vermilion',[WHITE]:'Paper white'});
+  let r=row();
+  for(const [k,name,min,max] of [['x','X',-4000,W],['y','Y',-4000,H],['w','Width',1,4000],['h','Height',1,4000]])field(r,k,name,null,min,max);
+  r=row();
+  for(const [name,fn] of [['Back',()=>{doc.layers.unshift(doc.layers.splice(selected,1)[0]);selected=0}],['Front',()=>{doc.layers.push(doc.layers.splice(selected,1)[0]);selected=doc.layers.length-1}],['Copy',()=>{if(doc.layers.length<300){doc.layers.push({...l,x:l.x+10,y:l.y+10});selected=doc.layers.length-1}}],['Delete',()=>{doc.layers.splice(selected,1);selected=-1}]]){
+    const b=document.createElement('button');b.textContent=name;b.onclick=()=>{historyPoint();fn();commit()};r.append(b)
+  }
+}
+function commit(){fields();draw();persist()}
+function add(type,props={}){
+  if(doc.layers.length>=300)return notice('This canvas supports up to 300 layers.',true);
+  historyPoint();doc.layers.push(layer(type,120,170,type==='circle'?150:330,type==='circle'?150:type==='meter'?28:80,{...props}));selected=doc.layers.length-1;commit()
+}
+$('tools').onclick=e=>{const type=e.target.dataset.add;if(type==='image')chooseFile('layer');else if(type)add(type)};
+$('layers').onchange=()=>{selected=+$('layers').value;fields();draw()};
+$('undo').onclick=()=>{if(undo.length){doc=undo.pop();selected=-1;commit()}};
+$('clear').onclick=()=>{historyPoint();doc.layers=[];selected=-1;commit()};
+$('sample').onclick=()=>{historyPoint();doc=demo();selected=-1;commit()};
+$('gallery').onclick=()=>setMode('gallery');$('dashboard').onclick=()=>setMode('dashboard');
+$('help').onclick=()=>$('guide').showModal();
+$('save').onclick=()=>download('layout.json',JSON.stringify(doc,null,2),'application/json');
+$('load').onclick=()=>$('json').click();
+$('json').onchange=async e=>{
+  try{
+    const incoming=validate(JSON.parse(await e.target.files[0].text()));await assets(incoming);
+    historyPoint();doc=incoming;selected=-1;commit()
+  }catch(e){fail(e)}finally{e.target.value=''}
+};
+$('export').onclick=()=>$('exports').showModal();
+$('png').onclick=()=>{screenCanvas.toBlob(blob=>download(mode+'.png',blob,'image/png'));$('exports').close()};
+const currentFrame=()=>frame(ctx.getImageData(0,0,W,H).data);
+$('binary').onclick=()=>{download(mode+'.ink',currentFrame());$('exports').close()};
+function photoControls(){
+  $('fit').value=o.fit;$('style').value=o.style;$('sliders').replaceChildren();
+  for(const [name,key,min,max] of [['Zoom','zoom',25,400],['Exposure','exposure',-70,70],['Contrast','contrast',10,230],['Red ink','red',0,220]]){
+    let label=document.createElement('label'),out=document.createElement('output'),input=document.createElement('input');
+    label.textContent=name;input.type='range';input.min=min;input.max=max;input.value=out.value=o[key];
+    input.oninput=()=>{o[key]=+input.value;out.value=o[key];draw()};
+    label.append(out,input);$('sliders').append(label)
+  }
+}
+function chooseFile(target){photoTarget=target;$('file').click()}
+async function loadPhoto(file,target){
+  if(!file)return;
+  const url=URL.createObjectURL(file);
+  try{
+    const img=await decode(url);
+    if(target==='layer'){
+      const c=canvas();paintPhoto(c.getContext('2d'),img,{...defaults(),fit:'contain'});
+      const src=c.toDataURL();imageCache.set(src,c);add('image',{src,x:0,y:0,w:W,h:H});
+    }else{photo=img;o=defaults();photoControls();setMode('gallery')}
+  }catch{notice('This image could not be decoded. Try a PNG or JPEG export from Preview.',true)}
+  finally{URL.revokeObjectURL(url)}
+}
+$('file').onchange=e=>{loadPhoto(e.target.files[0],photoTarget);e.target.value=''};
+$('choose').onclick=$('open').onclick=()=>chooseFile('gallery');
+$('original').onclick=()=>{photo=null;setMode('gallery')};
+$('resetPhoto').onclick=()=>{o=defaults();photoControls();draw()};
+$('rotate').onclick=()=>{o.rotation=(o.rotation+90)%360;o.x=o.y=0;draw()};
+for(const id of ['fit','style'])$(id).onchange=e=>{o[id]=e.target.value;draw()};
+const surface=$('paper');
+surface.ondragover=e=>e.preventDefault();
+surface.ondrop=e=>{e.preventDefault();loadPhoto(e.dataTransfer.files[0],'gallery')};
+function point(e){let b=surface.getBoundingClientRect();return [Math.round((e.clientX-b.left)*W/b.width),Math.round((e.clientY-b.top)*H/b.height)]}
+surface.onpointerdown=e=>{
+  if(e.button!==0||e.target.closest('button')||mode==='gallery'&&!photo)return;
+  const [x,y]=point(e);let resize=e.target.parentElement===$('handle');
+  if(mode==='dashboard'){
+    if(!resize)selected=doc.layers.findLastIndex(l=>x>=l.x&&x<=l.x+l.w&&y>=l.y&&y<=l.y+l.h);
+    fields();draw();if(selected<0)return;
+  }
+  surface.setPointerCapture(e.pointerId);
+  drag={x,y,resize,before:{...(mode==='gallery'?o:doc.layers[selected])},dirty:false}
+};
+surface.onpointermove=e=>{
+  if(!drag)return;const [x,y]=point(e),dx=x-drag.x,dy=y-drag.y,l=drag.before;
+  if(!dx&&!dy&&!drag.dirty)return;
+  if(!drag.dirty&&mode==='dashboard')historyPoint();
+  drag.dirty=true;
+  if(mode==='gallery'){o.x=l.x+100*dx/W;o.y=l.y+100*dy/H}
+  else if(drag.resize)Object.assign(doc.layers[selected],{w:clamp(l.w+dx,1,4000),h:clamp(l.h+dy,1,4000)});
+  else Object.assign(doc.layers[selected],{x:clamp(l.x+dx,1-l.w,W-1),y:clamp(l.y+dy,1-l.h,H-1)});
+  draw()
+};
+surface.onpointercancel=surface.onpointerup=()=>{if(drag?.dirty&&mode==='dashboard')commit();drag=null};
+document.addEventListener('keydown',e=>{
+  if(mode!=='dashboard'||selected<0||document.querySelector('dialog[open]')||e.target.matches('input,select,textarea'))return;
+  if(e.key==='Escape'){selected=-1;fields();draw();return}
+  const directions={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowRight:[1,0],ArrowLeft:[-1,0]};
+  if(!Object.hasOwn(directions,e.key))return;
+  e.preventDefault();historyPoint();const l=doc.layers[selected],d=directions[e.key],s=e.shiftKey?10:1;
+  l.x=clamp(l.x+d[0]*s,1-l.w,W-1);l.y=clamp(l.y+d[1]*s,1-l.h,H-1);commit()
+});
+$('connect').onclick=async()=>{
+  if(online){link.device.gatt.disconnect();return}
+  if(!navigator.bluetooth)return notice('Use Chrome with Bluetooth on HTTPS, localhost, or the offline copy.',true);
+  if(!profile){$('key').click();return}
+  try{
+    await link.connect(un64(profile.key),()=>{
+      online=false;$('connect').classList.remove('connected');$('connect').innerHTML='<span class="dot"></span>Connect';notice('Disconnected.');$('auto').checked=false;
+    });
+    online=true;lastFrame='';$('connect').classList.add('connected');$('connect').innerHTML='<span class="dot"></span>Disconnect';notice('Connected to Max Ink.');
+  }catch(e){fail(e)}
+};
+$('key').onchange=async e=>{
+  try{
+    const p=JSON.parse(await e.target.files[0].text());
+    if(p.type!=='max-ink-key-v1'||un64(p.key).length!==32)throw Error('Choose the private pairing JSON saved by the installer.');
+    if(p.art&&/^data:image\/png;base64,[a-zA-Z0-9+/=]+$/.test(p.art))imageCache.set(p.art,await decode(p.art));
+    profile=p;draw();notice('Key loaded for this session. Click Connect again to choose Max Ink.');
+  }catch(e){fail(e)}finally{e.target.value=''}
+};
+async function send(background=false){
+  if(sending)return;
+  if(!online){notice('Connect with your private pairing file first.');return}
+  sending=true;$('send').disabled=true;if(!background)draw();
+  try{
+    const kind=background||mode==='dashboard'?'D':photo?'G':'O';
+    let bytes;
+    if(background){const c=canvas(),cx=c.getContext('2d');drawLayout(cx,doc);bytes=frame(cx.getImageData(0,0,W,H).data)}
+    else bytes=kind==='O'?new Uint8Array():currentFrame();
+    const sig=hex(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)));
+    if(background&&sig===lastFrame)return;
+    await link.send(kind,bytes,p=>notice('Sending · '+p+'%'));
+    lastFrame=kind==='D'?sig:'';
+    notice('Received by the badge. Give the panel time to refresh.');
+  }catch(e){$('auto').checked=false;link.device?.gatt.disconnect();profile=null;fail(e)}
+  finally{sending=false;$('send').disabled=false;if(!background)draw()}
+}
+$('send').onclick=()=>send();
+function dataObject(s){const d=JSON.parse(s);if(!d||typeof d!=='object'||Array.isArray(d))throw Error('Use a JSON object.');return d}
+$('dataBtn').onclick=()=>{$('values').value=JSON.stringify(doc.data,null,2);$('dataError').textContent='';$('dataDialog').showModal()};
+$('apply').onclick=()=>{
+  try{const d=dataObject($('values').value);historyPoint();doc.data=d;commit();$('dataDialog').close()}
+  catch(e){$('dataError').textContent=e.message}
+};
+$('dataSave').onclick=()=>{try{download('events.json',JSON.stringify(dataObject($('values').value),null,2),'application/json')}catch(e){$('dataError').textContent=e.message}};
+async function tick(){
+  const handle=watchHandle;if(!handle)return;
+  try{
+    const data=dataObject(await (await handle.getFile()).text());
+    if(handle!==watchHandle)return;
+    doc.data=data;if(mode==='dashboard')draw();$('watchInfo').textContent='Watching '+handle.name+' · '+new Date().toLocaleTimeString();
+    if(online&&$('auto').checked)await send(true)
+  }catch(e){$('watchInfo').textContent='File paused · '+e.message}
+}
+$('watch').onclick=async()=>{
+  if(watchHandle){clearInterval(watchId);watchHandle=null;$('watchInfo').textContent='Stopped';$('watch').textContent='Choose JSON file';$('auto').checked=false;return}
+  if(!window.showOpenFilePicker){$('dataError').textContent='File watching requires desktop Chrome.';return}
+  try{
+    [watchHandle]=await showOpenFilePicker({types:[{description:'JSON data',accept:{'application/json':['.json']}}]});
+    $('watch').textContent='Stop watching';watchId=setInterval(tick,60000);await tick();$('values').value=JSON.stringify(doc.data,null,2)
+  }catch(e){if(e.name!=='AbortError')$('dataError').textContent=e.message}
+};
+window.MaxInk={render:async(layout,values)=>{
+  const d=validate({...layout,data:values??layout.data});await assets(d);
+  const cx=canvas().getContext('2d');drawLayout(cx,d);return bytes64(frame(cx.getImageData(0,0,W,H).data))
+}};
+(async()=>{
+  try{const saved=localStorage.getItem('max-ink.v1');if(saved){const d=validate(JSON.parse(saved));await assets(d);doc=d}}catch{notice('Opening the example layout.')}
+  fields();setMode('dashboard')
+})();
+</script></body></html>

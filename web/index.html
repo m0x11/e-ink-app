@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Max Ink — Studio</title><style>/* CSS */</style></head>
+<body>
+<header><div class="logo"><i></i>Max Ink</div>
+<nav><button id="gallery">Gallery</button><button id="dashboard" class="active">Dashboard</button></nav>
+<div class="actions"><button id="help">Guide</button><button id="connect" class="outline"><span class="dot"></span>Connect</button></div></header>
+<main>
+<section class="desk">
+<div class="topline"><span id="modeTitle">Dashboard</span><span>960 × 672 &nbsp; / &nbsp; 3 INKS</span></div>
+<div id="paper"><canvas width="960" height="672" id="screen" aria-label="Badge display preview"></canvas>
+<div id="empty" hidden><div class="printicon">✳</div><h1>Original print</h1><p>The original artwork lives on your badge.<br>Drop a new image here to make a print.</p><button class="dark" id="choose">Choose image</button></div>
+<div id="handle" hidden><span></span></div></div>
+<div class="bar"><span id="hint">Drag layers to arrange. Pull the corner to resize.</span><span class="swatches"><i></i><i></i><i></i></span></div>
+<div class="bar buttons"><button class="outline" id="export">Export</button><button id="send" class="primary">Send to badge ↗</button></div>
+<p id="status" role="status" aria-live="polite">Preview only · Changes stay in this browser.</p>
+</section>
+<aside>
+<section id="photo" hidden><h2>Gallery</h2><p class="muted">One original on the badge, plus your six most recent prints.</p>
+<div class="row"><button class="outline" id="original">Original</button><button class="dark" id="open">＋ Image</button></div>
+<div id="tune" hidden><hr><div class="row"><label>Crop<select id="fit"><option value="cover">Fill</option><option value="contain">Fit</option></select></label><button class="outline" id="rotate">Rotate ↻</button></div>
+<label>Halftone<select id="style"><option value="diffuse">Fine grain</option><option value="ordered">Ordered</option><option value="dots">Newsprint</option><option value="flat">Solid</option></select></label>
+<div id="sliders"></div><button id="resetPhoto">Reset adjustments</button></div>
+<hr><p class="muted">Press Menu − on the badge for the original. Use A and B to browse prints. The original never gets replaced.</p></section>
+<section id="design"><div class="bar"><h2>Layout</h2><button id="undo" title="Undo edit">↶ Undo</button></div>
+<div class="tools" id="tools"><button data-add="text">T&nbsp; Text</button><button data-add="box">■ Box</button><button data-add="circle">● Oval</button><button data-add="meter">▥ Meter</button><button data-add="image">＋ Image</button></div>
+<label>Layers<select id="layers"></select></label><div id="editor"></div>
+<hr><div class="bar"><h3>Live data</h3><button id="dataBtn" class="outline">Edit &amp; sync</button></div>
+<p class="muted">Use <code>{{name}}</code> or any JSON field in text. Meters accept 0–100.</p>
+<hr><div class="row"><button id="load" class="outline">Import</button><button id="save" class="outline">Save layout</button></div><div class="bar"><button id="sample">Example</button><button id="clear">Start blank</button></div></section>
+</aside></main>
+<input type="file" hidden id="file" accept="image/*,.heic,.heif"><input type="file" hidden id="json" accept=".json"><input type="file" hidden id="key" accept=".json">
+<dialog id="guide"><form method="dialog"><button aria-label="Close" class="close">×</button></form><h2>Hi, Max.</h2>
+<p>Gallery opens with the original print. Drop an image, choose a halftone, and drag to crop. For HEIC on an unsupported browser, export a JPEG from Preview first.</p>
+<p>Dashboard is a free canvas. Add, drag and resize layers. Arrow keys nudge the selection. Shift moves ten pixels. Use the layer list for covered objects.</p>
+<p><b>To send</b>, use Chrome on a computer with Bluetooth. Open this file locally or serve it over HTTPS or localhost. Click Connect, choose your private pairing JSON, then select Max Ink. A transfer can take a few minutes. Wait for the display to finish flashing.</p>
+<p><b>Buttons</b> · Menu − returns to the original. A and B cycle prints. Menu + shows the last dashboard. Switching off saves power and leaves the last completed image visible. Starting up opens the original.</p>
+<p>For automation, open Edit &amp; sync. Keep the computer nearby with this tab open. Layouts are stored locally when your browser allows it. Use Save layout to keep a portable copy.</p></dialog>
+<dialog id="dataDialog"><form method="dialog"><button class="close" aria-label="Close">×</button></form><h2>Live data</h2>
+<p>Use a JSON object. Match keys with <code>{{fields}}</code> in your layout. <code>{{date}}</code> and <code>{{clock}}</code> use this computer’s time at render.</p>
+<textarea id="values" rows="9" spellcheck="false"></textarea><div class="row"><button class="dark" id="apply">Apply</button><button class="outline" id="dataSave">Export data</button></div>
+<hr><h3>Watch a file</h3><p>Let an agent edit a local JSON file. This tab checks once a minute. Sending is optional and only runs while connected.</p>
+<label class="check"><input type="checkbox" id="auto">Send changed dashboards automatically</label>
+<button id="watch" class="outline">Choose JSON file</button><p id="watchInfo"></p><p id="dataError" role="alert"></p></dialog>
+<dialog id="exports"><form method="dialog"><button class="close" aria-label="Close">×</button></form><h2>Export print</h2><p>PNG is a preview. An .ink file is a full-resolution badge frame for the command line.</p><div class="row"><button class="outline" id="png">Save PNG</button><button class="dark" id="binary">Save .ink</button></div></dialog>
+<script>/* ENGINE */</script><script>/* RADIO */</script><script>/* APP */</script></body></html>
