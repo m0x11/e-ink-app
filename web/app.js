@@ -1,6 +1,6 @@
 const screenCanvas=$('screen'),ctx=screenCanvas.getContext('2d',{willReadFrequently:true}),link=new Link();
 let doc=demo(),mode='dashboard',selected=-1,undo=[],photo=null,o=defaults(),drag=null,photoTarget='gallery',profile=null,online=false,sending=false;
-let watchHandle,watchId,lastFrame='',pendingSave=false;
+let transferError='',watchHandle,watchId,lastFrame='',pendingSave=false;
 function notice(text,bad=false){$('status').textContent=text;$('status').classList.toggle('bad',bad)}
 const fail=e=>{if(e.name!=='AbortError'&&e.name!=='NotFoundError')notice(e.message||String(e),true)};
 function historyPoint(){
@@ -53,7 +53,8 @@ function weatherControls(){
 function draw(){
   const g=mode==='gallery',empty=g&&!photo;
   $('empty').hidden=!empty;$('export').disabled=empty;
-  $('send').textContent=sending?'Sending…':empty?'Show original ↗':'Send to badge ↗';
+  $('autoLabel').hidden=g||!weatherLayout();
+  $('send').textContent=sending?'Sending…':!online?(profile?'Connect & send':'Choose pairing key'):empty?'Show original ↗':'Send to badge ↗';
   $('hint').textContent=g?(photo?'Drag to position your photo.':'Original artwork · Stored on the badge'):'Drag layers to arrange. Pull a corner to resize.';
   if(g&&photo)paintPhoto(ctx,photo,o);
   else if(g){ctx.fillStyle=WHITE;ctx.fillRect(0,0,W,H);if(profile?.art){const img=imageCache.get(profile.art);if(img){ctx.drawImage(img,0,0,W,H);$('empty').hidden=true}}}
@@ -198,46 +199,59 @@ document.addEventListener('keydown',e=>{
   e.preventDefault();historyPoint();const l=doc.layers[selected],d=directions[e.key],s=e.shiftKey?10:1;
   l.x=clamp(l.x+d[0]*s,1-l.w,W-1);l.y=clamp(l.y+d[1]*s,1-l.h,H-1);commit()
 });
-$('connect').onclick=async()=>{
+$('connect').onclick=()=>connectBadge(false);
+async function connectBadge(andSend){
+  if(sending)return;
   if(online){link.device.gatt.disconnect();return}
   if(!navigator.bluetooth)return notice('Use Chrome with Bluetooth on HTTPS, localhost, or the offline copy.',true);
-  if(!profile){$('key').click();return}
+  if(!profile){notice('Choose PRIVATE-Max-Ink-key.json from Documents.');$('key').click();return}
+  transferError='';notice('Select Max Ink in the Bluetooth picker…');
+  $('send').disabled=$('connect').disabled=true;
   try{
     await link.connect(un64(profile.key),()=>{
-      online=false;$('connect').classList.remove('connected');$('connect').innerHTML='<span class="dot"></span>Connect';notice('Disconnected.');$('weatherAuto').checked=false;$('auto').checked=false;
+      online=false;draw();$('connect').classList.remove('connected');$('connect').innerHTML='<span class="dot"></span>Connect';notice(transferError||'Disconnected.',!!transferError);$('weatherAuto').checked=false;$('auto').checked=false;
     });
-    online=true;lastFrame='';$('connect').classList.add('connected');$('connect').innerHTML='<span class="dot"></span>Disconnect';notice('Connected to Max Ink.');
-  }catch(e){fail(e)}
+    online=true;lastFrame='';$('connect').classList.add('connected');$('connect').innerHTML='<span class="dot"></span>Disconnect';draw();notice('Connected to Max Ink. Ready to send.');
+    if(andSend)await send();
+  }catch(e){notice(e.name==='NotFoundError'?'No badge selected. Check Bluetooth and power, then retry.':e.message,true)}
+  finally{$('connect').disabled=false;$('send').disabled=sending}
 };
 $('key').onchange=async e=>{
   try{
     const p=JSON.parse(await e.target.files[0].text());
     if(p.type!=='max-ink-key-v1'||un64(p.key).length!==32)throw Error('Choose the private pairing JSON saved by the installer.');
     if(p.art&&/^data:image\/png;base64,[a-zA-Z0-9+/=]+$/.test(p.art))imageCache.set(p.art,await decode(p.art));
-    profile=p;draw();notice('Key loaded for this session. Click Connect again to choose Max Ink.');
+    profile=p;draw();notice('Key loaded for this session. Click Connect & send, then select Max Ink.');
   }catch(e){fail(e)}finally{e.target.value=''}
 };
 async function send(background=false){
   if(sending)return;
-  if(!online){notice('Connect with your private pairing file first.');return}
+  if(!online){if(!background)return connectBadge(true);return}
   if((background||mode==='dashboard')&&weatherLayout()&&!cities.some(c=>readings[c.id]&&Date.now()-readings[c.id].at<1800000)){
     notice('Wait for weather data or click Refresh before sending.',true);return
   }
-  sending=true;$('send').disabled=true;if(!background)draw();
+  sending=true;$('send').disabled=true;notice('Preparing the Bluetooth transfer…');draw();
   try{
     const kind=background||mode==='dashboard'?'D':photo?'G':'O';
     let bytes;
     if(background){const c=canvas(),cx=c.getContext('2d');drawLayout(cx,liveDoc());bytes=frame(cx.getImageData(0,0,W,H).data)}
     else bytes=kind==='O'?new Uint8Array():currentFrame();
     const sig=hex(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)));
-    if(background&&sig===lastFrame)return;
-    await link.send(kind,bytes,p=>notice('Sending · '+p+'%'));
+    if(background&&sig===lastFrame){notice('Badge is up to date.');return}
+    await link.send(kind,bytes,p=>{
+      $('send').textContent='Sending '+p+'%';
+      notice('Sending via Bluetooth · '+p+'%')
+    });
     lastFrame=kind==='D'?sig:'';
     notice('Received by the badge. Give the panel time to refresh.');
-  }catch(e){$('auto').checked=false;link.device?.gatt.disconnect();profile=null;fail(e)}
-  finally{sending=false;$('send').disabled=false;if(!background)draw()}
+  }catch(e){transferError=e.message||'Transfer failed. Reconnect and retry.';$('auto').checked=false;profile=null;link.device?.gatt.disconnect();notice(transferError,true)}
+  finally{sending=false;$('send').disabled=false;draw()}
 }
 $('send').onclick=()=>send();
+$('weatherAuto').onchange=()=>{
+  if(!$('weatherAuto').checked)return notice('Automatic weather updates off.');
+  notice(online?'Weather updates enabled. Keep Dashboard open and your computer awake.':'Connect and send once to start automatic updates.');
+};
 function dataObject(s){const d=JSON.parse(s);if(!d||typeof d!=='object'||Array.isArray(d))throw Error('Use a JSON object.');return d}
 $('dataBtn').onclick=()=>{$('values').value=JSON.stringify(doc.data,null,2);$('dataError').textContent='';$('dataDialog').showModal()};
 $('apply').onclick=()=>{

@@ -23,7 +23,10 @@ function environment(path){
 (async()=>{
   const {run,els,drawn,sandbox}=environment('docs/index.html');
   assert.ok(drawn.includes('Downtown LA')&&drawn.includes('Chicago'));
-  els.gallery.onclick();assert.equal(els.empty.hidden,false);els.dashboard.onclick();
+  assert.equal(els.autoLabel.hidden,false);
+  let picked=false;els.key.click=()=>{picked=true};sandbox.navigator={bluetooth:{}};
+  await els.send.onclick();assert.equal(picked,true);
+  els.gallery.onclick();assert.equal(els.autoLabel.hidden,true);assert.equal(els.empty.hidden,false);els.dashboard.onclick();
   els.tools.onclick({target:{dataset:{add:'text'}}});assert.equal(run('doc.layers.length'),14);
   els.undo.onclick();assert.equal(run('doc.layers.length'),13);
   for(const key of ['Delete','Backspace','button']){
@@ -45,6 +48,14 @@ function environment(path){
   sandbox.URLSearchParams=URLSearchParams;sandbox.AbortSignal=AbortSignal;
   sandbox.fetch=async url=>({ok:true,json:async()=>({current:{temperature_2m:url.includes('34.0505')?68.4:19.7,weather_code:2},current_units:{temperature_2m:'°F'},daily:{temperature_2m_max:[70],temperature_2m_min:[15]}})});
   await run('refreshWeather()');assert.ok(drawn.includes('68°')&&drawn.includes('20°'));
+  await run(`(async()=>{
+    profile={key:bytes64(new Uint8Array(32))};
+    let sent=0;link.connect=async()=>{};
+    link.send=async(kind,bytes,progress)=>{assert.equal(kind,'D');assert.equal(bytes.length,161280);progress(64);sent++};
+    await $('send').onclick();assert.equal(sent,1);
+    $('weatherAuto').checked=true;lastFrame='';await refreshWeather(true);assert.equal(sent,2);
+    await refreshWeather(true);assert.equal(sent,2);
+  })()`);
   sandbox.fetch=async()=>{throw Error('offline')};await run('refreshWeather()');
   assert.ok(drawn.includes('Partly cloudy (saved)'));
   delete sandbox.fetch;

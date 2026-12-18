@@ -13,8 +13,8 @@
 <div id="empty" hidden><div class="printicon">✳</div><h1>Original print</h1><p>The original artwork lives on your badge.<br>Drop a new image here to make a print.</p><button class="dark" id="choose">Choose image</button></div>
 <div id="handle" hidden><span></span></div></div>
 <div class="bar"><span id="hint">Drag layers to arrange. Pull the corner to resize.</span><span class="swatches"><i></i><i></i><i></i></span></div>
-<div class="bar buttons"><button class="outline" id="export">Export</button><button id="send" class="primary">Send to badge ↗</button></div>
-<p id="status" role="status" aria-live="polite">Preview only · Changes stay in this browser.</p>
+<div class="bar buttons"><label id="autoLabel" class="check" hidden><input type="checkbox" id="weatherAuto">Send weather every 15 min</label><button class="outline" id="export">Export</button><button id="send" class="primary">Send to badge ↗</button></div>
+<p id="status" role="status" aria-live="polite">Choose your private key to connect over Bluetooth.</p>
 </section>
 <aside>
 <section id="photo" hidden><h2>Gallery</h2><p class="muted">One original on the badge, plus your six most recent prints.</p>
@@ -27,7 +27,7 @@
 <div id="weatherPanel" hidden>
 <div class="bar"><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" style="color:inherit">Open-Meteo · °F</a><button class="outline" id="refreshWeather">Refresh</button></div>
 <p id="weatherStatus" class="muted" role="status">Loading weather…</p>
-<label class="check"><input type="checkbox" id="weatherAuto">Send weather every 15 min while connected</label>
+
 <hr></div>
 <div class="tools" id="tools"><button data-add="text">T&nbsp; Text</button><button data-add="box">■ Box</button><button data-add="circle">● Oval</button><button data-add="meter">▥ Meter</button><button data-add="image">＋ Image</button></div>
 <label>Layers<select id="layers"></select></label><div id="editor"></div>
