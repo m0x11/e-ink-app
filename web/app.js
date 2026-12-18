@@ -27,7 +27,13 @@ function setMode(m){
   $('modeTitle').textContent=m==='gallery'?'Gallery':'Dashboard';
   $('photo').hidden=m!=='gallery';$('design').hidden=m!=='dashboard';$('tune').hidden=!photo;draw()
 }
+function deleteLayer(){
+  if(mode!=='dashboard'||!doc.layers[selected]||drag)return;
+  historyPoint();doc.layers.splice(selected,1);selected=-1;commit()
+}
+$('deleteLayer').onclick=deleteLayer;
 function fields(){
+  $('deleteLayer').disabled=!doc.layers[selected];
   $('layers').replaceChildren(new Option('Select a layer…','-1'));
   doc.layers.forEach((l,i)=>$('layers').add(new Option((i+1)+' · '+l.type+(l.type==='text'?' / '+l.text.slice(0,26):''),i)));
   $('layers').value=selected;$('editor').replaceChildren();$('undo').disabled=!undo.length;
@@ -57,7 +63,7 @@ function fields(){
   let r=row();
   for(const [k,name,min,max] of [['x','X',-4000,W],['y','Y',-4000,H],['w','Width',1,4000],['h','Height',1,4000]])field(r,k,name,null,min,max);
   r=row();
-  for(const [name,fn] of [['Back',()=>{doc.layers.unshift(doc.layers.splice(selected,1)[0]);selected=0}],['Front',()=>{doc.layers.push(doc.layers.splice(selected,1)[0]);selected=doc.layers.length-1}],['Copy',()=>{if(doc.layers.length<300){doc.layers.push({...l,x:l.x+10,y:l.y+10});selected=doc.layers.length-1}}],['Delete',()=>{doc.layers.splice(selected,1);selected=-1}]]){
+  for(const [name,fn] of [['Back',()=>{doc.layers.unshift(doc.layers.splice(selected,1)[0]);selected=0}],['Front',()=>{doc.layers.push(doc.layers.splice(selected,1)[0]);selected=doc.layers.length-1}],['Copy',()=>{if(doc.layers.length<300){doc.layers.push({...l,x:l.x+10,y:l.y+10});selected=doc.layers.length-1}}]]){
     const b=document.createElement('button');b.textContent=name;b.onclick=()=>{historyPoint();fn();commit()};r.append(b)
   }
 }
@@ -139,7 +145,12 @@ surface.onpointermove=e=>{
 };
 surface.onpointercancel=surface.onpointerup=()=>{if(drag?.dirty&&mode==='dashboard')commit();drag=null};
 document.addEventListener('keydown',e=>{
-  if(mode!=='dashboard'||selected<0||document.querySelector('dialog[open]')||e.target.matches('input,select,textarea'))return;
+  if(mode!=='dashboard'||selected<0||drag||e.isComposing||e.target.isContentEditable||document.querySelector('dialog[open]'))return;
+  if(e.target!==$('layers')&&e.target.matches('input,select,textarea'))return;
+  if(e.key==='Delete'||e.key==='Backspace'){
+    e.preventDefault();if(!e.repeat)deleteLayer();return
+  }
+  if(e.target===$('layers'))return;
   if(e.key==='Escape'){selected=-1;fields();draw();return}
   const directions={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowRight:[1,0],ArrowLeft:[-1,0]};
   if(!Object.hasOwn(directions,e.key))return;

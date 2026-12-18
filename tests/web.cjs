@@ -14,7 +14,7 @@ function environment(path){
     showModal(){}
   }
   for(const [,id] of html.matchAll(/ id="([^"]+)"/g))els[id]=new Element();
-  const document={getElementById:id=>{assert.ok(els[id],id);return els[id]},createElement:()=>new Element(),addEventListener(){},querySelectorAll:()=>[],createTextNode:s=>s};
+  const document={getElementById:id=>{assert.ok(els[id],id);return els[id]},createElement:()=>new Element(),addEventListener(name,fn){this[name]=fn},querySelector:()=>null,querySelectorAll:()=>[],createTextNode:s=>s};
   const sandbox={window:{addEventListener(){}},document,Option:Element,crypto:crypto.webcrypto,TextEncoder,TextDecoder,atob,btoa,console,setTimeout,clearTimeout,localStorage:{getItem(){},setItem(){}},Uint8Array,Uint8ClampedArray,assert};
   const c=vm.createContext(sandbox);
   const run=s=>vm.runInContext(s,c);
@@ -26,6 +26,15 @@ function environment(path){
   els.gallery.onclick();assert.equal(els.empty.hidden,false);els.dashboard.onclick();
   els.tools.onclick({target:{dataset:{add:'text'}}});assert.equal(run('doc.layers.length'),12);
   els.undo.onclick();assert.equal(run('doc.layers.length'),11);
+  for(const key of ['Delete','Backspace','button']){
+    els.layers.value='2';els.layers.onchange();
+    assert.equal(els.deleteLayer.disabled,false);
+    const press=editing=>sandbox.document.keydown({key,target:{matches:()=>editing},preventDefault(){}});
+    press(true);assert.equal(run('doc.layers.length'),11);
+    if(key==='button')els.deleteLayer.onclick();else press(false);
+    assert.equal(run('doc.layers.length'),10);assert.equal(els.deleteLayer.disabled,true);
+    els.undo.onclick();assert.equal(run('doc.layers.length'),11);
+  }
   els.values.value='{"next":"Train","progress":25}';els.apply.onclick();assert.ok(drawn.includes('Train'));
   const art=await sandbox.window.MaxInk.render(run('demo()'),{next:'Airport'});assert.equal(Buffer.from(art,'base64').length,161280);assert.ok(drawn.includes('Airport'));
   run(`

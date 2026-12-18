@@ -23,7 +23,7 @@
 <label>Halftone<select id="style"><option value="diffuse">Fine grain</option><option value="ordered">Ordered</option><option value="dots">Newsprint</option><option value="flat">Solid</option></select></label>
 <div id="sliders"></div><button id="resetPhoto">Reset adjustments</button></div>
 <hr><p class="muted">Press Menu − on the badge for the original. Use A and B to browse prints. The original never gets replaced.</p></section>
-<section id="design"><div class="bar"><h2>Layout</h2><button id="undo" title="Undo edit">↶ Undo</button></div>
+<section id="design"><div class="bar"><h2>Layout</h2><button id="deleteLayer" class="outline" style="color:var(--red)" disabled>Delete</button><button id="undo" title="Undo edit">↶ Undo</button></div>
 <div class="tools" id="tools"><button data-add="text">T&nbsp; Text</button><button data-add="box">■ Box</button><button data-add="circle">● Oval</button><button data-add="meter">▥ Meter</button><button data-add="image">＋ Image</button></div>
 <label>Layers<select id="layers"></select></label><div id="editor"></div>
 <hr><div class="bar"><h3>Live data</h3><button id="dataBtn" class="outline">Edit &amp; sync</button></div>
@@ -33,7 +33,7 @@
 <input type="file" hidden id="file" accept="image/*,.heic,.heif"><input type="file" hidden id="json" accept=".json"><input type="file" hidden id="key" accept=".json">
 <dialog id="guide"><form method="dialog"><button aria-label="Close" class="close">×</button></form><h2>Hi, Max.</h2>
 <p>Gallery opens with the original print. Drop an image, choose a halftone, and drag to crop. For HEIC on an unsupported browser, export a JPEG from Preview first.</p>
-<p>Dashboard is a free canvas. Add, drag and resize layers. Arrow keys nudge the selection. Shift moves ten pixels. Use the layer list for covered objects.</p>
+<p>Dashboard is a free canvas. Add, drag and resize layers. Select a layer and press Delete or Backspace to remove it. Undo restores it. Arrow keys nudge the selection. Shift moves ten pixels. Use the layer list for covered objects.</p>
 <p><b>To send</b>, use Chrome on a computer with Bluetooth. Open this file locally or serve it over HTTPS or localhost. Click Connect, choose your private pairing JSON, then select Max Ink. A transfer can take a few minutes. Wait for the display to finish flashing.</p>
 <p><b>Buttons</b> · Menu − returns to the original. A and B cycle prints. Menu + shows the last dashboard. Switching off saves power and leaves the last completed image visible. Starting up opens the original.</p>
 <p>For automation, open Edit &amp; sync. Keep the computer nearby with this tab open. Layouts are stored locally when your browser allows it. Use Save layout to keep a portable copy.</p></dialog>
