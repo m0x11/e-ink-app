@@ -74,10 +74,11 @@ const cities=[
   {id:'la',title:'Downtown LA',zone:'America/Los_Angeles',lat:34.0505,lon:-118.2479},
   {id:'chi',title:'Chicago',zone:'America/Chicago',lat:41.8837,lon:-87.6325}
 ];
-function localStamp(date,zone){
-  const day=date.toLocaleDateString('en-US',{timeZone:zone,weekday:'short',month:'short',day:'numeric'});
-  const time=date.toLocaleTimeString('en-US',{timeZone:zone,hour:'numeric',minute:'2-digit',timeZoneName:'short'});
-  return (day+'   /   '+time).toUpperCase()
+function dayKey(date=new Date()){
+  return date.toLocaleDateString('sv-SE',{timeZone:cities[0].zone,year:'numeric',month:'2-digit',day:'2-digit'})
+}
+function localStamp(date){
+  return date.toLocaleDateString('en-US',{timeZone:cities[0].zone,weekday:'long',month:'short',day:'numeric'}).toUpperCase()
 }
 function condition(code){
   if(!Number.isInteger(code))throw Error('Weather code unavailable');
@@ -92,14 +93,14 @@ function condition(code){
   if(code<=86)return 'Snow showers';
   return code===95?'Thunderstorms':'Storms with hail'
 }
-function formatReading(body){
-  const c=body.current,hi=body.daily.temperature_2m_max[0],lo=body.daily.temperature_2m_min[0];
-  if(![c.temperature_2m,hi,lo].every(Number.isFinite)||body.current_units.temperature_2m!=='°F')throw Error('Missing weather data');
-  return {temp:Math.round(c.temperature_2m)+'°',sky:condition(c.weather_code),range:'H '+Math.round(hi)+'°   L '+Math.round(lo)+'°'}
+function formatReading(body,day=dayKey()){
+  const d=body.daily,i=d.time.indexOf(day),hi=d.temperature_2m_max[i],lo=d.temperature_2m_min[i];
+  if(i<0||![hi,lo].every(Number.isFinite)||body.daily_units.temperature_2m_max!=='°F')throw Error('Missing daily weather data');
+  return {day,temp:Math.round(hi)+'°',sky:condition(d.weather_code[i]),range:'LOW  '+Math.round(lo)+'°F'}
 }
 async function readWeather(city){
-  const params=new URLSearchParams({latitude:city.lat,longitude:city.lon,timezone:city.zone,forecast_days:1,
-    current:'temperature_2m,weather_code',daily:'temperature_2m_max,temperature_2m_min',temperature_unit:'fahrenheit'});
+  const params=new URLSearchParams({latitude:city.lat,longitude:city.lon,timezone:city.zone,forecast_days:1,past_days:1,
+    daily:'temperature_2m_max,temperature_2m_min,weather_code',temperature_unit:'fahrenheit'});
   const result=await fetch('https://api.open-meteo.com/v1/forecast?'+params,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(12000)});
   if(!result.ok)throw Error('Weather unavailable');
   return formatReading(await result.json())
@@ -109,18 +110,19 @@ function demo(){
   const mono={font:'Mono',bold:true};
   const layers=[];
   for(const [i,city] of cities.entries()){
-    const y=31+i*295,key=k=>'{{'+city.id+'_'+k+'}}';
+    const y=42+i*311,key=k=>'{{'+city.id+'_'+k+'}}';
     layers.push(
-      text(44,y,865,38,key('local'),26,mono),
+      text(44,y,590,38,key('local'),26,mono),
+      text(642,y,267,38,'HIGH  °F',23,{...mono,align:'right',color:RED}),
       text(40,y+57,568,102,city.title,77,{font:'Editorial'}),
-      text(603,y+18,314,152,key('temp'),132,{bold:true,color:RED,align:'right'}),
+      text(603,y+48,314,130,key('temp'),119,{bold:true,color:RED,align:'right'}),
       text(46,y+179,490,58,key('sky'),41,{bold:true}),
       text(529,y+179,382,58,key('range'),33,{...mono,align:'right'}),
       layer('box',44,y+260,872,3)
     )
   }
-  layers.push(text(45,607,870,42,'°F     /     WEATHER BY OPEN-METEO',21,mono));
-  return {version:1,weather:true,data:{la_temp:'—',chi_temp:'—',la_sky:'Awaiting weather',chi_sky:'Awaiting weather',la_range:'',chi_range:''},layers}
+  layers.pop();
+  return {version:1,weather:true,daily:true,data:{la_temp:'—',chi_temp:'—',la_sky:'Awaiting weather',chi_sky:'Awaiting weather',la_range:'',chi_range:''},layers}
 }
 function weatherData(data,readings){
   const values={...data};
@@ -137,6 +139,22 @@ async function decode(src){
   const img=new Image();img.src=src;await img.decode();return img
 }
 function validate(doc){
+  if(doc?.weather&&Array.isArray(doc.layers)){
+    doc.layers=doc.layers.filter(l=>!/^°F\s+\/\s+WEATHER BY OPEN-METEO$/i.test(l?.text));
+    for(const l of doc.layers)if(l?.type==='text'&&typeof l.text==='string')l.text=l.text.replace(/\s*[·/|–-]?\s*\{\{clock\}\}/g,'');
+  }
+  if(doc?.weather&&!doc.daily&&Array.isArray(doc.layers)){
+    for(const {id} of cities){
+      const stamp=doc.layers.find(l=>l?.text==='{{'+id+'_local}}');
+      const temp=doc.layers.find(l=>l?.text==='{{'+id+'_temp}}');
+      if(stamp&&temp&&stamp.x===44&&stamp.w===865&&temp.x===603&&temp.size===132){
+        stamp.w=590;
+        temp.y=stamp.y+48;temp.h=130;temp.size=119;
+        doc.layers.push(layer('text',642,stamp.y,267,38,{text:'HIGH  °F',size:23,font:'Mono',bold:true,align:'right',color:RED}));
+      }
+    }
+    doc.daily=true
+  }
   if(doc?.version!==1||!Array.isArray(doc.layers)||doc.layers.length>300||!doc.data||Array.isArray(doc.data)||typeof doc.data!=='object')throw Error('Choose a Max Ink layout JSON file.');
   for(const l of doc.layers){
     if(!l||!['text','box','circle','meter','image'].includes(l.type)||![l.x,l.y,l.w,l.h,l.size].every(Number.isFinite)||l.w<1||l.h<1||Math.max(l.w,l.h)>4000||l.size<1||l.size>1000||![BLACK,WHITE,RED].includes(l.color)||typeof l.text!=='string'||!Object.hasOwn(fonts,l.font)||!['left','center','right'].includes(l.align))throw Error('Invalid layer in layout.');

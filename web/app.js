@@ -10,16 +10,16 @@ function historyPoint(){
 function persist(){
   try{localStorage.setItem('max-ink.v1',JSON.stringify(doc))}catch{notice('Browser storage unavailable or full. Use Save layout to keep a copy.',true)}
 }
-let readings={},weatherBusy=false,checkedAt=0,weatherError='';
+let sentDay='',readings={},weatherBusy=false,checkedAt=0,weatherError='';
 function weatherLayout(){
   return doc.weather===true&&doc.layers.some(l=>/\{\{(la|chi)_(temp|sky|range)\}\}/.test(l.text))
 }
 function liveDoc(){
   if(!weatherLayout())return doc;
-  const now=Date.now(),fresh={};
+  const today=dayKey(),fresh={};
   for(const {id} of cities){
     const r=readings[id];
-    if(r&&now-r.at<1800000)fresh[id]={...r,sky:r.sky+(r.stale?' (saved)':'')};
+    if(r&&r.day===today)fresh[id]={...r,sky:r.sky+(r.stale?' (saved)':'')};
     else if(!checkedAt)fresh[id]={temp:'—',sky:'Loading…',range:''}
   }
   return {...doc,data:weatherData(doc.data,fresh)}
@@ -36,25 +36,41 @@ async function refreshWeather(auto=false){
       else {failed.push(title);if(readings[id])readings[id].stale=true}
     });
     weatherError=failed.length?'Couldn’t update '+failed.join(' and ')+'. Retry or check your internet connection.':'';
-    $('weatherStatus').textContent=weatherError||'Updated '+new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})+' · Refreshes every 15 min';
+    $('weatherStatus').textContent=weatherError||'Daily forecast · High and low in °F · Pacific date';
     if(mode==='dashboard'&&weatherLayout()){
       draw();
-      if(auto&&online&&$('weatherAuto').checked&&!failed.length&&!drag)await send(true)
+      if(auto&&!failed.length)await dailySend()
     }
   }finally{weatherBusy=false;$('refreshWeather').disabled=false}
+}
+function freshForecast(){
+  const today=dayKey();
+  return cities.every(c=>readings[c.id]?.day===today)
+}
+async function dailySend(){
+  if(!online||sending||drag||mode!=='dashboard'||!weatherLayout()||!$('weatherAuto').checked||sentDay===dayKey()||!freshForecast()||weatherError)return;
+  await send(true)
+}
+function checkDay(){
+  if(mode!=='dashboard'||!weatherLayout()||drag)return;
+  if(!freshForecast()){
+    if(!checkedAt||dayKey(new Date(checkedAt))!==dayKey()||Date.now()-checkedAt>=300000)refreshWeather(true);
+    return
+  }
+  dailySend()
 }
 $('refreshWeather').onclick=()=>refreshWeather();
 function weatherControls(){
   const enabled=weatherLayout();
   $('weatherPanel').hidden=!enabled;
   if(!enabled)$('weatherAuto').checked=false;
-  else if(Date.now()-checkedAt>=900000)refreshWeather()
+  else if(!freshForecast()&&(!checkedAt||dayKey(new Date(checkedAt))!==dayKey()))refreshWeather(true)
 }
 function draw(){
   const g=mode==='gallery',empty=g&&!photo;
   $('empty').hidden=!empty;$('export').disabled=empty;
   $('autoLabel').hidden=g||!weatherLayout();
-  $('send').textContent=sending?'Sending…':!online?(profile?'Connect & send':'Choose pairing key'):empty?'Show original ↗':'Send to badge ↗';
+  $('send').textContent=sending?'Sending…':!online?(profile?'Connect & send':'Choose pairing key'):empty?'Show original':'Send to badge';
   $('hint').textContent=g?(photo?'Drag to position your photo.':'Original artwork · Stored on the badge'):'Drag layers to arrange. Pull a corner to resize.';
   if(g&&photo)paintPhoto(ctx,photo,o);
   else if(g){ctx.fillStyle=WHITE;ctx.fillRect(0,0,W,H);if(profile?.art){const img=imageCache.get(profile.art);if(img){ctx.drawImage(img,0,0,W,H);$('empty').hidden=true}}}
@@ -203,8 +219,8 @@ $('connect').onclick=()=>connectBadge(false);
 async function connectBadge(andSend){
   if(sending)return;
   if(online){link.device.gatt.disconnect();return}
-  if(!navigator.bluetooth)return notice('Use Chrome with Bluetooth on HTTPS, localhost, or the offline copy.',true);
-  if(!profile){notice('Choose PRIVATE-Max-Ink-key.json from Documents.');$('key').click();return}
+  if(!navigator.bluetooth)return notice('On iPhone open this page in Bluefy. On Android or desktop use Chrome with Bluetooth.',true);
+  if(!profile){notice('Choose PRIVATE-Max-Ink-key.json from Files.');$('key').click();return}
   transferError='';notice('Select Max Ink in the Bluetooth picker…');
   $('send').disabled=$('connect').disabled=true;
   try{
@@ -227,7 +243,7 @@ $('key').onchange=async e=>{
 async function send(background=false){
   if(sending)return;
   if(!online){if(!background)return connectBadge(true);return}
-  if((background||mode==='dashboard')&&weatherLayout()&&!cities.some(c=>readings[c.id]&&Date.now()-readings[c.id].at<1800000)){
+  if((background||mode==='dashboard')&&weatherLayout()&&!freshForecast()){
     notice('Wait for weather data or click Refresh before sending.',true);return
   }
   sending=true;$('send').disabled=true;notice('Preparing the Bluetooth transfer…');draw();
@@ -243,6 +259,7 @@ async function send(background=false){
       notice('Sending via Bluetooth · '+p+'%')
     });
     lastFrame=kind==='D'?sig:'';
+    if(kind==='D'&&weatherLayout())sentDay=dayKey();
     notice('Received by the badge. Give the panel time to refresh.');
   }catch(e){transferError=e.message||'Transfer failed. Reconnect and retry.';$('auto').checked=false;profile=null;link.device?.gatt.disconnect();notice(transferError,true)}
   finally{sending=false;$('send').disabled=false;draw()}
@@ -250,7 +267,8 @@ async function send(background=false){
 $('send').onclick=()=>send();
 $('weatherAuto').onchange=()=>{
   if(!$('weatherAuto').checked)return notice('Automatic weather updates off.');
-  notice(online?'Weather updates enabled. Keep Dashboard open and your computer awake.':'Connect and send once to start automatic updates.');
+  notice(online?'Daily updates enabled while connected with Dashboard open.':'Connect and send once to start daily updates.');
+  checkDay();
 };
 function dataObject(s){const d=JSON.parse(s);if(!d||typeof d!=='object'||Array.isArray(d))throw Error('Use a JSON object.');return d}
 $('dataBtn').onclick=()=>{$('values').value=JSON.stringify(doc.data,null,2);$('dataError').textContent='';$('dataDialog').showModal()};
@@ -265,7 +283,7 @@ async function tick(){
     const data=dataObject(await (await handle.getFile()).text());
     if(handle!==watchHandle)return;
     doc.data=data;if(mode==='dashboard')draw();$('watchInfo').textContent='Watching '+handle.name+' · '+new Date().toLocaleTimeString();
-    if(online&&$('auto').checked)await send(true)
+    if(online&&$('auto').checked&&!weatherLayout())await send(true)
   }catch(e){$('watchInfo').textContent='File paused · '+e.message}
 }
 $('watch').onclick=async()=>{
@@ -291,13 +309,12 @@ window.MaxInk={render:async(layout,values)=>{
   }
   fields();setMode('dashboard');
   if(typeof setInterval!=='undefined'){
-    let lastMinute=Math.floor(Date.now()/60000);
-    setInterval(()=>{
-      if(mode!=='dashboard'||!weatherLayout())return;
-      const minute=Math.floor(Date.now()/60000);
-      if(!drag&&lastMinute!==minute){lastMinute=minute;draw()}
-      if(Date.now()-checkedAt>=900000)refreshWeather(true)
-    },10000);
-    document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mode==='dashboard')weatherControls()})
+    setInterval(checkDay,60000);
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkDay()})
   }
 })();
+
+if(typeof navigator!=='undefined'&&!navigator.bluetooth&&/iPhone|iPad|iPod/.test(navigator.userAgent)){
+  $('phoneHelp').hidden=false;
+  $('copyLink').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('copyLink').textContent='Copied'}catch{notice('Copy the address from the browser bar.')}}
+}

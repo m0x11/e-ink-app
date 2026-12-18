@@ -16,7 +16,7 @@ The badge runs on its existing firmware. It advertises as **Max Ink** over Bluet
 
 ### Pair and send
 
-1. Use Chrome on a Bluetooth-capable computer. Give the browser Bluetooth access if the OS asks.
+1. Use Chrome on a Bluetooth-capable computer. On iPhone, open the hosted page in [Bluefy](https://apps.apple.com/us/app/bluefy-web-ble-browser/id1492822055) and choose the pairing JSON from Files. Disconnect any other computer first. Give the browser Bluetooth access if the OS asks.
 2. Click **Connect**, choose the private pairing JSON from setup, then click **Connect** again and choose **Max Ink**. Only open this key in a trusted copy of the studio. It stays in memory for the session.
 3. Choose **Gallery** or **Dashboard**, then **Send to badge**. A successful transfer confirms that the badge accepted the data. The panel refresh follows and can take tens of seconds. Wait for the flashing to finish. If a transfer fails, disconnect, reconnect and retry.
 
@@ -24,9 +24,9 @@ Gallery starts with just the original artwork. The browser displays a placeholde
 
 ### Design a dashboard
 
-The default weather layout shows downtown Los Angeles and Chicago with local dates and times, current temperature, conditions and daily highs and lows in Fahrenheit. Weather comes from [Open-Meteo](https://open-meteo.com/) using fixed coordinates. It requires internet access. The browser updates the clocks each minute and checks weather every 15 minutes. On failure, saved readings are marked and expire after 30 minutes.
+The daily forecast shows downtown Los Angeles and Chicago for the same Pacific calendar date. The large red number is the high, with the low and daily conditions underneath. [Open-Meteo](https://open-meteo.com/) supplies the weather online. Date and location are fixed to the template, regardless of the device’s time zone.
 
-Select **Weather layout** to reset the design. After the first update, connect and click **Send to badge**. To keep the display current, enable **Send weather every 15 min while connected**, stay on Dashboard, and keep Chrome open and the computer awake nearby. The badge shows a snapshot with the time of the last render. Turning the badge off or closing the page pauses updates. A new installation starts with placeholders until the first weather send.
+Select **Weather layout** to reset the design. Connect and send once, then enable **Send once a day**. The next automatic transfer happens when the Pacific date changes and both forecasts are available. Keep Dashboard open, the computer awake, and the badge powered and connected nearby. Mobile browsers can suspend a background tab. Reconnect and send manually after sleeping or closing the browser. You can still send an edit on demand.
 
 Use the weather layout or start with a blank canvas. Add text, rectangles, ellipses, pictures or meters. Drag to position and pull the corner handle to resize. Use the layer menu to reach a hidden object. Edit exact bounds in pixels. Use arrow keys to nudge or hold Shift for steps of ten. Text fits the width and supports manual line breaks. Use a thin rectangle for a rule. Put a halftoned photo behind type with **Back**.
 

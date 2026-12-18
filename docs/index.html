@@ -12,6 +12,17 @@ dialog{max-width:min(460px,92vw);border:0;border-radius:15px;padding:28px;color:
 @media(max-width:620px){nav{order:3;width:100%}nav button{flex:1}.actions{gap:1px}#empty p{font-size:12px;margin:7px auto}.swatches{display:none}#hint{font-size:11px}}
 
 .bar.buttons{flex-wrap:wrap}#autoLabel{margin:0 auto 0 0;font-size:14px;color:var(--ink);cursor:pointer}#weatherAuto{width:18px;height:18px;accent-color:var(--red)}#status{font-size:14px;font-weight:550;color:var(--ink)}
+
+body{font-size:16px}label,#autoLabel,#hint,.muted{font-size:14px}
+#phoneHelp{background:#fff;padding:12px;border-radius:10px}
+@media(max-width:620px){
+ header{gap:10px}.actions button{font-size:14px;min-height:44px;padding:8px}
+ .bar.buttons{display:grid;grid-template-columns:auto 1fr;gap:10px;margin-top:8px}
+ #autoLabel{grid-column:1/-1;min-height:38px}button.primary{padding:14px 8px}
+ #status{text-align:left}#paper{margin-bottom:12px}
+ .desk{padding-top:14px}nav button{min-height:42px}
+ textarea,input:not([type=checkbox]),select{font-size:16px}aside{padding:16px}
+}
 </style></head>
 <body>
 <header><div class="logo"><i></i>Max Ink</div>
@@ -24,17 +35,18 @@ dialog{max-width:min(460px,92vw);border:0;border-radius:15px;padding:28px;color:
 <div id="empty" hidden><div class="printicon">✳</div><h1>Original print</h1><p>The original artwork lives on your badge.<br>Drop a new image here to make a print.</p><button class="dark" id="choose">Choose image</button></div>
 <div id="handle" hidden><span></span></div></div>
 <div class="bar"><span id="hint">Drag layers to arrange. Pull the corner to resize.</span><span class="swatches"><i></i><i></i><i></i></span></div>
-<div class="bar buttons"><label id="autoLabel" class="check" hidden><input type="checkbox" id="weatherAuto">Send weather every 15 min</label><button class="outline" id="export">Export</button><button id="send" class="primary">Send to badge ↗</button></div>
+<div class="bar buttons"><label id="autoLabel" class="check" hidden><input type="checkbox" id="weatherAuto">Send once a day</label><button class="outline" id="export">Export</button><button id="send" class="primary">Send to badge</button></div>
+<p id="phoneHelp" hidden>On iPhone, open this page in <a href="https://apps.apple.com/us/app/bluefy-web-ble-browser/id1492822055">Bluefy</a> to send over Bluetooth. <button id="copyLink" class="outline">Copy link</button></p>
 <p id="status" role="status" aria-live="polite">Choose your private key to connect over Bluetooth.</p>
 </section>
 <aside>
 <section id="photo" hidden><h2>Gallery</h2><p class="muted">One original on the badge, plus your six most recent prints.</p>
 <div class="row"><button class="outline" id="original">Original</button><button class="dark" id="open">＋ Image</button></div>
-<div id="tune" hidden><hr><div class="row"><label>Crop<select id="fit"><option value="cover">Fill</option><option value="contain">Fit</option></select></label><button class="outline" id="rotate">Rotate ↻</button></div>
+<div id="tune" hidden><hr><div class="row"><label>Crop<select id="fit"><option value="cover">Fill</option><option value="contain">Fit</option></select></label><button class="outline" id="rotate">Rotate</button></div>
 <label>Halftone<select id="style"><option value="diffuse">Fine grain</option><option value="ordered">Ordered</option><option value="dots">Newsprint</option><option value="flat">Solid</option></select></label>
 <div id="sliders"></div><button id="resetPhoto">Reset adjustments</button></div>
 <hr><p class="muted">Press Menu − on the badge for the original. Use A and B to browse prints. The original never gets replaced.</p></section>
-<section id="design"><div class="bar"><h2>Layout</h2><button id="deleteLayer" class="outline" style="color:var(--red)" disabled>Delete</button><button id="undo" title="Undo edit">↶ Undo</button></div>
+<section id="design"><div class="bar"><h2>Layout</h2><button id="deleteLayer" class="outline" style="color:var(--red)" disabled>Delete</button><button id="undo" title="Undo edit">Undo</button></div>
 <div id="weatherPanel" hidden>
 <div class="bar"><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" style="color:inherit">Open-Meteo · °F</a><button class="outline" id="refreshWeather">Refresh</button></div>
 <p id="weatherStatus" class="muted" role="status">Loading weather…</p>
@@ -49,8 +61,8 @@ dialog{max-width:min(460px,92vw);border:0;border-radius:15px;padding:28px;color:
 <input type="file" hidden id="file" accept="image/*,.heic,.heif"><input type="file" hidden id="json" accept=".json"><input type="file" hidden id="key" accept=".json">
 <dialog id="guide"><form method="dialog"><button aria-label="Close" class="close">×</button></form><h2>Hi, Max.</h2>
 <p>Gallery opens with the original print. Drop an image, choose a halftone, and drag to crop. For HEIC on an unsupported browser, export a JPEG from Preview first.</p>
-<p>Dashboard opens with weather for downtown Los Angeles and Chicago. The clocks show local time. Keep the page open for weather refreshes and Bluetooth updates. Choose Weather layout to restore this design. Dashboard is a free canvas. Add, drag and resize layers. Select a layer and press Delete or Backspace to remove it. Undo restores it. Arrow keys nudge the selection. Shift moves ten pixels. Use the layer list for covered objects.</p>
-<p><b>To send</b>, use Chrome on a computer with Bluetooth. Open this file locally or serve it over HTTPS or localhost. Click Connect, choose your private pairing JSON, then select Max Ink. A transfer can take a few minutes. Wait for the display to finish flashing.</p>
+<p>Dashboard opens with weather for downtown Los Angeles and Chicago. The red number is the daily high in Fahrenheit. Both cities use the same Pacific calendar date. Daily sends need the Dashboard open and Bluetooth connected. When the phone is asleep, reopen and reconnect to send the new forecast. Choose Weather layout to restore this design. Dashboard is a free canvas. Add, drag and resize layers. Select a layer and press Delete or Backspace to remove it. Undo restores it. Arrow keys nudge the selection. Shift moves ten pixels. Use the layer list for covered objects.</p>
+<p><b>To send</b>, use Bluefy on iPhone or Chrome on Android and desktop. AirDrop the private pairing JSON to Files on your phone. Disconnect the badge on any other device first. Open this file locally or serve it over HTTPS or localhost. Click Connect, choose your private pairing JSON, then select Max Ink. A transfer can take a few minutes. Wait for the display to finish flashing.</p>
 <p><b>Buttons</b> · Menu − returns to the original. A and B cycle prints. Menu + shows the last dashboard. Switching off saves power and leaves the last completed image visible. Starting up opens the original.</p>
 <p>For automation, open Edit &amp; sync. Keep the computer nearby with this tab open. Layouts are stored locally when your browser allows it. Use Save layout to keep a portable copy.</p></dialog>
 <dialog id="dataDialog"><form method="dialog"><button class="close" aria-label="Close">×</button></form><h2>Live data</h2>
@@ -136,10 +148,11 @@ const cities=[
   {id:'la',title:'Downtown LA',zone:'America/Los_Angeles',lat:34.0505,lon:-118.2479},
   {id:'chi',title:'Chicago',zone:'America/Chicago',lat:41.8837,lon:-87.6325}
 ];
-function localStamp(date,zone){
-  const day=date.toLocaleDateString('en-US',{timeZone:zone,weekday:'short',month:'short',day:'numeric'});
-  const time=date.toLocaleTimeString('en-US',{timeZone:zone,hour:'numeric',minute:'2-digit',timeZoneName:'short'});
-  return (day+'   /   '+time).toUpperCase()
+function dayKey(date=new Date()){
+  return date.toLocaleDateString('sv-SE',{timeZone:cities[0].zone,year:'numeric',month:'2-digit',day:'2-digit'})
+}
+function localStamp(date){
+  return date.toLocaleDateString('en-US',{timeZone:cities[0].zone,weekday:'long',month:'short',day:'numeric'}).toUpperCase()
 }
 function condition(code){
   if(!Number.isInteger(code))throw Error('Weather code unavailable');
@@ -154,14 +167,14 @@ function condition(code){
   if(code<=86)return 'Snow showers';
   return code===95?'Thunderstorms':'Storms with hail'
 }
-function formatReading(body){
-  const c=body.current,hi=body.daily.temperature_2m_max[0],lo=body.daily.temperature_2m_min[0];
-  if(![c.temperature_2m,hi,lo].every(Number.isFinite)||body.current_units.temperature_2m!=='°F')throw Error('Missing weather data');
-  return {temp:Math.round(c.temperature_2m)+'°',sky:condition(c.weather_code),range:'H '+Math.round(hi)+'°   L '+Math.round(lo)+'°'}
+function formatReading(body,day=dayKey()){
+  const d=body.daily,i=d.time.indexOf(day),hi=d.temperature_2m_max[i],lo=d.temperature_2m_min[i];
+  if(i<0||![hi,lo].every(Number.isFinite)||body.daily_units.temperature_2m_max!=='°F')throw Error('Missing daily weather data');
+  return {day,temp:Math.round(hi)+'°',sky:condition(d.weather_code[i]),range:'LOW  '+Math.round(lo)+'°F'}
 }
 async function readWeather(city){
-  const params=new URLSearchParams({latitude:city.lat,longitude:city.lon,timezone:city.zone,forecast_days:1,
-    current:'temperature_2m,weather_code',daily:'temperature_2m_max,temperature_2m_min',temperature_unit:'fahrenheit'});
+  const params=new URLSearchParams({latitude:city.lat,longitude:city.lon,timezone:city.zone,forecast_days:1,past_days:1,
+    daily:'temperature_2m_max,temperature_2m_min,weather_code',temperature_unit:'fahrenheit'});
   const result=await fetch('https://api.open-meteo.com/v1/forecast?'+params,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(12000)});
   if(!result.ok)throw Error('Weather unavailable');
   return formatReading(await result.json())
@@ -171,18 +184,19 @@ function demo(){
   const mono={font:'Mono',bold:true};
   const layers=[];
   for(const [i,city] of cities.entries()){
-    const y=31+i*295,key=k=>'{{'+city.id+'_'+k+'}}';
+    const y=42+i*311,key=k=>'{{'+city.id+'_'+k+'}}';
     layers.push(
-      text(44,y,865,38,key('local'),26,mono),
+      text(44,y,590,38,key('local'),26,mono),
+      text(642,y,267,38,'HIGH  °F',23,{...mono,align:'right',color:RED}),
       text(40,y+57,568,102,city.title,77,{font:'Editorial'}),
-      text(603,y+18,314,152,key('temp'),132,{bold:true,color:RED,align:'right'}),
+      text(603,y+48,314,130,key('temp'),119,{bold:true,color:RED,align:'right'}),
       text(46,y+179,490,58,key('sky'),41,{bold:true}),
       text(529,y+179,382,58,key('range'),33,{...mono,align:'right'}),
       layer('box',44,y+260,872,3)
     )
   }
-  layers.push(text(45,607,870,42,'°F     /     WEATHER BY OPEN-METEO',21,mono));
-  return {version:1,weather:true,data:{la_temp:'—',chi_temp:'—',la_sky:'Awaiting weather',chi_sky:'Awaiting weather',la_range:'',chi_range:''},layers}
+  layers.pop();
+  return {version:1,weather:true,daily:true,data:{la_temp:'—',chi_temp:'—',la_sky:'Awaiting weather',chi_sky:'Awaiting weather',la_range:'',chi_range:''},layers}
 }
 function weatherData(data,readings){
   const values={...data};
@@ -199,6 +213,22 @@ async function decode(src){
   const img=new Image();img.src=src;await img.decode();return img
 }
 function validate(doc){
+  if(doc?.weather&&Array.isArray(doc.layers)){
+    doc.layers=doc.layers.filter(l=>!/^°F\s+\/\s+WEATHER BY OPEN-METEO$/i.test(l?.text));
+    for(const l of doc.layers)if(l?.type==='text'&&typeof l.text==='string')l.text=l.text.replace(/\s*[·/|–-]?\s*\{\{clock\}\}/g,'');
+  }
+  if(doc?.weather&&!doc.daily&&Array.isArray(doc.layers)){
+    for(const {id} of cities){
+      const stamp=doc.layers.find(l=>l?.text==='{{'+id+'_local}}');
+      const temp=doc.layers.find(l=>l?.text==='{{'+id+'_temp}}');
+      if(stamp&&temp&&stamp.x===44&&stamp.w===865&&temp.x===603&&temp.size===132){
+        stamp.w=590;
+        temp.y=stamp.y+48;temp.h=130;temp.size=119;
+        doc.layers.push(layer('text',642,stamp.y,267,38,{text:'HIGH  °F',size:23,font:'Mono',bold:true,align:'right',color:RED}));
+      }
+    }
+    doc.daily=true
+  }
   if(doc?.version!==1||!Array.isArray(doc.layers)||doc.layers.length>300||!doc.data||Array.isArray(doc.data)||typeof doc.data!=='object')throw Error('Choose a Max Ink layout JSON file.');
   for(const l of doc.layers){
     if(!l||!['text','box','circle','meter','image'].includes(l.type)||![l.x,l.y,l.w,l.h,l.size].every(Number.isFinite)||l.w<1||l.h<1||Math.max(l.w,l.h)>4000||l.size<1||l.size>1000||![BLACK,WHITE,RED].includes(l.color)||typeof l.text!=='string'||!Object.hasOwn(fonts,l.font)||!['left','center','right'].includes(l.align))throw Error('Invalid layer in layout.');
@@ -251,7 +281,7 @@ async function packet(key,nonce,mode,body){
 }
 class Link {
   async connect(key,onClose){
-    const device=await navigator.bluetooth.requestDevice({filters:[{services:[uuid(1)]}]});
+    const device=await navigator.bluetooth.requestDevice({filters:[{services:[uuid(1)]},{namePrefix:'Max Ink'}],optionalServices:[uuid(1)]});
     this.device=device;this.key=key;
     device.addEventListener('gattserverdisconnected',()=>{if(device===this.device){this.device=null;onClose()}},{once:true});
     try{
@@ -268,11 +298,11 @@ class Link {
     const [state,nonce]=await this.read();
     if(nonce.length!==12||!'RKEF'.includes(state))throw Error('Reconnect the badge to start a new transfer.');
     const bytes=await packet(this.key,nonce,mode,body);
-    let pos=0,step=180;
+    let pos=0,step=typeof navigator!=='undefined'&&/iPhone|iPad|iPod/.test(navigator.userAgent)?160:180;
     while(pos<bytes.length){
       for(let block=0;block<8&&pos<bytes.length;block++){
         const part=bytes.slice(pos,pos+step);
-        try{await this.rx.writeValueWithResponse(part)}
+        try{if(this.rx.writeValueWithResponse)await this.rx.writeValueWithResponse(part);else await this.rx.writeValue(part)}
         catch(e){if(pos===0&&step>20){step=20;continue}throw e}
         pos+=part.length;
       }
@@ -304,16 +334,16 @@ function historyPoint(){
 function persist(){
   try{localStorage.setItem('max-ink.v1',JSON.stringify(doc))}catch{notice('Browser storage unavailable or full. Use Save layout to keep a copy.',true)}
 }
-let readings={},weatherBusy=false,checkedAt=0,weatherError='';
+let sentDay='',readings={},weatherBusy=false,checkedAt=0,weatherError='';
 function weatherLayout(){
   return doc.weather===true&&doc.layers.some(l=>/\{\{(la|chi)_(temp|sky|range)\}\}/.test(l.text))
 }
 function liveDoc(){
   if(!weatherLayout())return doc;
-  const now=Date.now(),fresh={};
+  const today=dayKey(),fresh={};
   for(const {id} of cities){
     const r=readings[id];
-    if(r&&now-r.at<1800000)fresh[id]={...r,sky:r.sky+(r.stale?' (saved)':'')};
+    if(r&&r.day===today)fresh[id]={...r,sky:r.sky+(r.stale?' (saved)':'')};
     else if(!checkedAt)fresh[id]={temp:'—',sky:'Loading…',range:''}
   }
   return {...doc,data:weatherData(doc.data,fresh)}
@@ -330,25 +360,41 @@ async function refreshWeather(auto=false){
       else {failed.push(title);if(readings[id])readings[id].stale=true}
     });
     weatherError=failed.length?'Couldn’t update '+failed.join(' and ')+'. Retry or check your internet connection.':'';
-    $('weatherStatus').textContent=weatherError||'Updated '+new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})+' · Refreshes every 15 min';
+    $('weatherStatus').textContent=weatherError||'Daily forecast · High and low in °F · Pacific date';
     if(mode==='dashboard'&&weatherLayout()){
       draw();
-      if(auto&&online&&$('weatherAuto').checked&&!failed.length&&!drag)await send(true)
+      if(auto&&!failed.length)await dailySend()
     }
   }finally{weatherBusy=false;$('refreshWeather').disabled=false}
+}
+function freshForecast(){
+  const today=dayKey();
+  return cities.every(c=>readings[c.id]?.day===today)
+}
+async function dailySend(){
+  if(!online||sending||drag||mode!=='dashboard'||!weatherLayout()||!$('weatherAuto').checked||sentDay===dayKey()||!freshForecast()||weatherError)return;
+  await send(true)
+}
+function checkDay(){
+  if(mode!=='dashboard'||!weatherLayout()||drag)return;
+  if(!freshForecast()){
+    if(!checkedAt||dayKey(new Date(checkedAt))!==dayKey()||Date.now()-checkedAt>=300000)refreshWeather(true);
+    return
+  }
+  dailySend()
 }
 $('refreshWeather').onclick=()=>refreshWeather();
 function weatherControls(){
   const enabled=weatherLayout();
   $('weatherPanel').hidden=!enabled;
   if(!enabled)$('weatherAuto').checked=false;
-  else if(Date.now()-checkedAt>=900000)refreshWeather()
+  else if(!freshForecast()&&(!checkedAt||dayKey(new Date(checkedAt))!==dayKey()))refreshWeather(true)
 }
 function draw(){
   const g=mode==='gallery',empty=g&&!photo;
   $('empty').hidden=!empty;$('export').disabled=empty;
   $('autoLabel').hidden=g||!weatherLayout();
-  $('send').textContent=sending?'Sending…':!online?(profile?'Connect & send':'Choose pairing key'):empty?'Show original ↗':'Send to badge ↗';
+  $('send').textContent=sending?'Sending…':!online?(profile?'Connect & send':'Choose pairing key'):empty?'Show original':'Send to badge';
   $('hint').textContent=g?(photo?'Drag to position your photo.':'Original artwork · Stored on the badge'):'Drag layers to arrange. Pull a corner to resize.';
   if(g&&photo)paintPhoto(ctx,photo,o);
   else if(g){ctx.fillStyle=WHITE;ctx.fillRect(0,0,W,H);if(profile?.art){const img=imageCache.get(profile.art);if(img){ctx.drawImage(img,0,0,W,H);$('empty').hidden=true}}}
@@ -497,8 +543,8 @@ $('connect').onclick=()=>connectBadge(false);
 async function connectBadge(andSend){
   if(sending)return;
   if(online){link.device.gatt.disconnect();return}
-  if(!navigator.bluetooth)return notice('Use Chrome with Bluetooth on HTTPS, localhost, or the offline copy.',true);
-  if(!profile){notice('Choose PRIVATE-Max-Ink-key.json from Documents.');$('key').click();return}
+  if(!navigator.bluetooth)return notice('On iPhone open this page in Bluefy. On Android or desktop use Chrome with Bluetooth.',true);
+  if(!profile){notice('Choose PRIVATE-Max-Ink-key.json from Files.');$('key').click();return}
   transferError='';notice('Select Max Ink in the Bluetooth picker…');
   $('send').disabled=$('connect').disabled=true;
   try{
@@ -521,7 +567,7 @@ $('key').onchange=async e=>{
 async function send(background=false){
   if(sending)return;
   if(!online){if(!background)return connectBadge(true);return}
-  if((background||mode==='dashboard')&&weatherLayout()&&!cities.some(c=>readings[c.id]&&Date.now()-readings[c.id].at<1800000)){
+  if((background||mode==='dashboard')&&weatherLayout()&&!freshForecast()){
     notice('Wait for weather data or click Refresh before sending.',true);return
   }
   sending=true;$('send').disabled=true;notice('Preparing the Bluetooth transfer…');draw();
@@ -537,6 +583,7 @@ async function send(background=false){
       notice('Sending via Bluetooth · '+p+'%')
     });
     lastFrame=kind==='D'?sig:'';
+    if(kind==='D'&&weatherLayout())sentDay=dayKey();
     notice('Received by the badge. Give the panel time to refresh.');
   }catch(e){transferError=e.message||'Transfer failed. Reconnect and retry.';$('auto').checked=false;profile=null;link.device?.gatt.disconnect();notice(transferError,true)}
   finally{sending=false;$('send').disabled=false;draw()}
@@ -544,7 +591,8 @@ async function send(background=false){
 $('send').onclick=()=>send();
 $('weatherAuto').onchange=()=>{
   if(!$('weatherAuto').checked)return notice('Automatic weather updates off.');
-  notice(online?'Weather updates enabled. Keep Dashboard open and your computer awake.':'Connect and send once to start automatic updates.');
+  notice(online?'Daily updates enabled while connected with Dashboard open.':'Connect and send once to start daily updates.');
+  checkDay();
 };
 function dataObject(s){const d=JSON.parse(s);if(!d||typeof d!=='object'||Array.isArray(d))throw Error('Use a JSON object.');return d}
 $('dataBtn').onclick=()=>{$('values').value=JSON.stringify(doc.data,null,2);$('dataError').textContent='';$('dataDialog').showModal()};
@@ -559,7 +607,7 @@ async function tick(){
     const data=dataObject(await (await handle.getFile()).text());
     if(handle!==watchHandle)return;
     doc.data=data;if(mode==='dashboard')draw();$('watchInfo').textContent='Watching '+handle.name+' · '+new Date().toLocaleTimeString();
-    if(online&&$('auto').checked)await send(true)
+    if(online&&$('auto').checked&&!weatherLayout())await send(true)
   }catch(e){$('watchInfo').textContent='File paused · '+e.message}
 }
 $('watch').onclick=async()=>{
@@ -585,14 +633,13 @@ window.MaxInk={render:async(layout,values)=>{
   }
   fields();setMode('dashboard');
   if(typeof setInterval!=='undefined'){
-    let lastMinute=Math.floor(Date.now()/60000);
-    setInterval(()=>{
-      if(mode!=='dashboard'||!weatherLayout())return;
-      const minute=Math.floor(Date.now()/60000);
-      if(!drag&&lastMinute!==minute){lastMinute=minute;draw()}
-      if(Date.now()-checkedAt>=900000)refreshWeather(true)
-    },10000);
-    document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mode==='dashboard')weatherControls()})
+    setInterval(checkDay,60000);
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkDay()})
   }
 })();
+
+if(typeof navigator!=='undefined'&&!navigator.bluetooth&&/iPhone|iPad|iPod/.test(navigator.userAgent)){
+  $('phoneHelp').hidden=false;
+  $('copyLink').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('copyLink').textContent='Copied'}catch{notice('Copy the address from the browser bar.')}}
+}
 </script></body></html>

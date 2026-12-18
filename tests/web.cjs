@@ -40,20 +40,20 @@ function environment(path){
   }
   run(`
     const stamp=new Date('2026-12-18T07:30:00Z');
-    assert.match(localStamp(stamp,cities[0].zone),/DEC 17.*11:30 PM/);
-    assert.match(localStamp(stamp,cities[1].zone),/DEC 18.*1:30 AM/);
+    assert.match(localStamp(stamp,cities[0].zone),/DEC 17$/);
+    assert.match(localStamp(stamp,cities[1].zone),/DEC 17$/);
     assert.throws(()=>formatReading({current:{temperature_2m:null},daily:{}}));
     assert.equal(condition(71),'Snow');
   `);
   sandbox.URLSearchParams=URLSearchParams;sandbox.AbortSignal=AbortSignal;
-  sandbox.fetch=async url=>({ok:true,json:async()=>({current:{temperature_2m:url.includes('34.0505')?68.4:19.7,weather_code:2},current_units:{temperature_2m:'°F'},daily:{temperature_2m_max:[70],temperature_2m_min:[15]}})});
+  sandbox.fetch=async url=>({ok:true,json:async()=>({daily_units:{temperature_2m_max:'°F'},daily:{time:[run('dayKey()')],weather_code:[2],temperature_2m_max:[url.includes('34.0505')?68.4:19.7],temperature_2m_min:[15]}})});
   await run('refreshWeather()');assert.ok(drawn.includes('68°')&&drawn.includes('20°'));
   await run(`(async()=>{
     profile={key:bytes64(new Uint8Array(32))};
     let sent=0;link.connect=async()=>{};
     link.send=async(kind,bytes,progress)=>{assert.equal(kind,'D');assert.equal(bytes.length,161280);progress(64);sent++};
     await $('send').onclick();assert.equal(sent,1);
-    $('weatherAuto').checked=true;lastFrame='';await refreshWeather(true);assert.equal(sent,2);
+    $('weatherAuto').checked=true;lastFrame='';await refreshWeather(true);assert.equal(sent,1);sentDay='yesterday';await refreshWeather(true);assert.equal(sent,2);
     await refreshWeather(true);assert.equal(sent,2);
   })()`);
   sandbox.fetch=async()=>{throw Error('offline')};await run('refreshWeather()');

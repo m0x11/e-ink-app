@@ -9,7 +9,7 @@ async function packet(key,nonce,mode,body){
 }
 class Link {
   async connect(key,onClose){
-    const device=await navigator.bluetooth.requestDevice({filters:[{services:[uuid(1)]}]});
+    const device=await navigator.bluetooth.requestDevice({filters:[{services:[uuid(1)]},{namePrefix:'Max Ink'}],optionalServices:[uuid(1)]});
     this.device=device;this.key=key;
     device.addEventListener('gattserverdisconnected',()=>{if(device===this.device){this.device=null;onClose()}},{once:true});
     try{
@@ -26,11 +26,11 @@ class Link {
     const [state,nonce]=await this.read();
     if(nonce.length!==12||!'RKEF'.includes(state))throw Error('Reconnect the badge to start a new transfer.');
     const bytes=await packet(this.key,nonce,mode,body);
-    let pos=0,step=180;
+    let pos=0,step=typeof navigator!=='undefined'&&/iPhone|iPad|iPod/.test(navigator.userAgent)?160:180;
     while(pos<bytes.length){
       for(let block=0;block<8&&pos<bytes.length;block++){
         const part=bytes.slice(pos,pos+step);
-        try{await this.rx.writeValueWithResponse(part)}
+        try{if(this.rx.writeValueWithResponse)await this.rx.writeValueWithResponse(part);else await this.rx.writeValue(part)}
         catch(e){if(pos===0&&step>20){step=20;continue}throw e}
         pos+=part.length;
       }
