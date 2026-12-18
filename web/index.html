@@ -24,16 +24,21 @@
 <div id="sliders"></div><button id="resetPhoto">Reset adjustments</button></div>
 <hr><p class="muted">Press Menu − on the badge for the original. Use A and B to browse prints. The original never gets replaced.</p></section>
 <section id="design"><div class="bar"><h2>Layout</h2><button id="deleteLayer" class="outline" style="color:var(--red)" disabled>Delete</button><button id="undo" title="Undo edit">↶ Undo</button></div>
+<div id="weatherPanel" hidden>
+<div class="bar"><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" style="color:inherit">Open-Meteo · °F</a><button class="outline" id="refreshWeather">Refresh</button></div>
+<p id="weatherStatus" class="muted" role="status">Loading weather…</p>
+<label class="check"><input type="checkbox" id="weatherAuto">Send weather every 15 min while connected</label>
+<hr></div>
 <div class="tools" id="tools"><button data-add="text">T&nbsp; Text</button><button data-add="box">■ Box</button><button data-add="circle">● Oval</button><button data-add="meter">▥ Meter</button><button data-add="image">＋ Image</button></div>
 <label>Layers<select id="layers"></select></label><div id="editor"></div>
 <hr><div class="bar"><h3>Live data</h3><button id="dataBtn" class="outline">Edit &amp; sync</button></div>
 <p class="muted">Use <code>{{name}}</code> or any JSON field in text. Meters accept 0–100.</p>
-<hr><div class="row"><button id="load" class="outline">Import</button><button id="save" class="outline">Save layout</button></div><div class="bar"><button id="sample">Example</button><button id="clear">Start blank</button></div></section>
+<hr><div class="row"><button id="load" class="outline">Import</button><button id="save" class="outline">Save layout</button></div><div class="bar"><button id="sample">Weather layout</button><button id="clear">Start blank</button></div></section>
 </aside></main>
 <input type="file" hidden id="file" accept="image/*,.heic,.heif"><input type="file" hidden id="json" accept=".json"><input type="file" hidden id="key" accept=".json">
 <dialog id="guide"><form method="dialog"><button aria-label="Close" class="close">×</button></form><h2>Hi, Max.</h2>
 <p>Gallery opens with the original print. Drop an image, choose a halftone, and drag to crop. For HEIC on an unsupported browser, export a JPEG from Preview first.</p>
-<p>Dashboard is a free canvas. Add, drag and resize layers. Select a layer and press Delete or Backspace to remove it. Undo restores it. Arrow keys nudge the selection. Shift moves ten pixels. Use the layer list for covered objects.</p>
+<p>Dashboard opens with weather for downtown Los Angeles and Chicago. The clocks show local time. Keep the page open for weather refreshes and Bluetooth updates. Choose Weather layout to restore this design. Dashboard is a free canvas. Add, drag and resize layers. Select a layer and press Delete or Backspace to remove it. Undo restores it. Arrow keys nudge the selection. Shift moves ten pixels. Use the layer list for covered objects.</p>
 <p><b>To send</b>, use Chrome on a computer with Bluetooth. Open this file locally or serve it over HTTPS or localhost. Click Connect, choose your private pairing JSON, then select Max Ink. A transfer can take a few minutes. Wait for the display to finish flashing.</p>
 <p><b>Buttons</b> · Menu − returns to the original. A and B cycle prints. Menu + shows the last dashboard. Switching off saves power and leaves the last completed image visible. Starting up opens the original.</p>
 <p>For automation, open Edit &amp; sync. Keep the computer nearby with this tab open. Layouts are stored locally when your browser allows it. Use Save layout to keep a portable copy.</p></dialog>

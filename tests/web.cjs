@@ -22,21 +22,35 @@ function environment(path){
 }
 (async()=>{
   const {run,els,drawn,sandbox}=environment('docs/index.html');
-  assert.ok(drawn.includes('Coffee with friends'));
+  assert.ok(drawn.includes('Downtown LA')&&drawn.includes('Chicago'));
   els.gallery.onclick();assert.equal(els.empty.hidden,false);els.dashboard.onclick();
-  els.tools.onclick({target:{dataset:{add:'text'}}});assert.equal(run('doc.layers.length'),12);
-  els.undo.onclick();assert.equal(run('doc.layers.length'),11);
+  els.tools.onclick({target:{dataset:{add:'text'}}});assert.equal(run('doc.layers.length'),14);
+  els.undo.onclick();assert.equal(run('doc.layers.length'),13);
   for(const key of ['Delete','Backspace','button']){
     els.layers.value='2';els.layers.onchange();
     assert.equal(els.deleteLayer.disabled,false);
     const press=editing=>sandbox.document.keydown({key,target:{matches:()=>editing},preventDefault(){}});
-    press(true);assert.equal(run('doc.layers.length'),11);
+    press(true);assert.equal(run('doc.layers.length'),13);
     if(key==='button')els.deleteLayer.onclick();else press(false);
-    assert.equal(run('doc.layers.length'),10);assert.equal(els.deleteLayer.disabled,true);
-    els.undo.onclick();assert.equal(run('doc.layers.length'),11);
+    assert.equal(run('doc.layers.length'),12);assert.equal(els.deleteLayer.disabled,true);
+    els.undo.onclick();assert.equal(run('doc.layers.length'),13);
   }
+  run(`
+    const stamp=new Date('2026-12-18T07:30:00Z');
+    assert.match(localStamp(stamp,cities[0].zone),/DEC 17.*11:30 PM/);
+    assert.match(localStamp(stamp,cities[1].zone),/DEC 18.*1:30 AM/);
+    assert.throws(()=>formatReading({current:{temperature_2m:null},daily:{}}));
+    assert.equal(condition(71),'Snow');
+  `);
+  sandbox.URLSearchParams=URLSearchParams;sandbox.AbortSignal=AbortSignal;
+  sandbox.fetch=async url=>({ok:true,json:async()=>({current:{temperature_2m:url.includes('34.0505')?68.4:19.7,weather_code:2},current_units:{temperature_2m:'°F'},daily:{temperature_2m_max:[70],temperature_2m_min:[15]}})});
+  await run('refreshWeather()');assert.ok(drawn.includes('68°')&&drawn.includes('20°'));
+  sandbox.fetch=async()=>{throw Error('offline')};await run('refreshWeather()');
+  assert.ok(drawn.includes('Partly cloudy (saved)'));
+  delete sandbox.fetch;
+  run("doc={version:1,layers:[layer('text',0,0,300,80,{text:'{{next}}'})],data:{}}");
   els.values.value='{"next":"Train","progress":25}';els.apply.onclick();assert.ok(drawn.includes('Train'));
-  const art=await sandbox.window.MaxInk.render(run('demo()'),{next:'Airport'});assert.equal(Buffer.from(art,'base64').length,161280);assert.ok(drawn.includes('Airport'));
+  const art=await sandbox.window.MaxInk.render(run('doc'),{next:'Airport'});assert.equal(Buffer.from(art,'base64').length,161280);assert.ok(drawn.includes('Airport'));
   run(`
     for(const style of ['diffuse','ordered','dots','flat']){
       const d=new Uint8Array([0,0,0,255,255,0,0,255,255,255,255,255]);

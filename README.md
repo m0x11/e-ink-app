@@ -24,13 +24,17 @@ Gallery starts with just the original artwork. The browser displays a placeholde
 
 ### Design a dashboard
 
-Start with the example or a blank canvas. Add text, rectangles, ellipses, pictures or meters. Drag to position and pull the corner handle to resize. Use the layer menu to reach a hidden object. Edit exact bounds in pixels. Use arrow keys to nudge or hold Shift for steps of ten. Text fits the width and supports manual line breaks. Use a thin rectangle for a rule. Put a halftoned photo behind type with **Back**.
+The default weather layout shows downtown Los Angeles and Chicago with local dates and times, current temperature, conditions and daily highs and lows in Fahrenheit. Weather comes from [Open-Meteo](https://open-meteo.com/) using fixed coordinates. It requires internet access. The browser updates the clocks each minute and checks weather every 15 minutes. On failure, saved readings are marked and expire after 30 minutes.
 
-Save the entire layout as JSON, including embedded images and data. The editor also attempts to save the latest layout in this browser. Gallery edits are session-only. Use **Export** for a PNG preview or a two-plane .ink file. The sample events are illustrative.
+Select **Weather layout** to reset the design. After the first update, connect and click **Send to badge**. To keep the display current, enable **Send weather every 15 min while connected**, stay on Dashboard, and keep Chrome open and the computer awake nearby. The badge shows a snapshot with the time of the last render. Turning the badge off or closing the page pauses updates. A new installation starts with placeholders until the first weather send.
+
+Use the weather layout or start with a blank canvas. Add text, rectangles, ellipses, pictures or meters. Drag to position and pull the corner handle to resize. Use the layer menu to reach a hidden object. Edit exact bounds in pixels. Use arrow keys to nudge or hold Shift for steps of ten. Text fits the width and supports manual line breaks. Use a thin rectangle for a rule. Put a halftoned photo behind type with **Back**.
+
+Save the entire layout as JSON, including embedded images and data. The editor also attempts to save the latest layout in this browser. Gallery edits are session-only. Use **Export** for a PNG preview or a two-plane .ink file.
 
 ### Give an agent the data
 
-Choose **Edit & sync → Export data** and let an agent edit that file. Keep the pairing key and backup outside any shared project. Example data for the built-in layout follows.
+Choose **Edit & sync → Export data** and let an agent edit that file. Keep the pairing key and backup outside any shared project. For a custom layout you can add fields like the following. The weather template reserves la_ and chi_ fields for the live provider.
 
 ```json
 {

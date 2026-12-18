@@ -70,23 +70,66 @@ const fonts={Grotesk:'Arial, sans-serif',Editorial:'Georgia, serif',Mono:'Menlo,
 function layer(type,x,y,w,h,props={}){
   return {type,x,y,w,h,color:BLACK,text:'Text',size:42,font:'Grotesk',align:'left',bold:false,...props}
 }
+const cities=[
+  {id:'la',title:'Downtown LA',zone:'America/Los_Angeles',lat:34.0505,lon:-118.2479},
+  {id:'chi',title:'Chicago',zone:'America/Chicago',lat:41.8837,lon:-87.6325}
+];
+function localStamp(date,zone){
+  const day=date.toLocaleDateString('en-US',{timeZone:zone,weekday:'short',month:'short',day:'numeric'});
+  const time=date.toLocaleTimeString('en-US',{timeZone:zone,hour:'numeric',minute:'2-digit',timeZoneName:'short'});
+  return (day+'   /   '+time).toUpperCase()
+}
+function condition(code){
+  if(!Number.isInteger(code))throw Error('Weather code unavailable');
+  if(code<=3)return ['Clear','Mostly clear','Partly cloudy','Overcast'][code];
+  if(code<=48)return 'Fog';
+  if(code<=55)return 'Drizzle';
+  if(code<=57)return 'Freezing drizzle';
+  if(code<=65)return ['Light rain','Rain','Heavy rain'][(code-61)/2]||'Rain';
+  if(code<=67)return 'Freezing rain';
+  if(code<=77)return 'Snow';
+  if(code<=82)return 'Rain showers';
+  if(code<=86)return 'Snow showers';
+  return code===95?'Thunderstorms':'Storms with hail'
+}
+function formatReading(body){
+  const c=body.current,hi=body.daily.temperature_2m_max[0],lo=body.daily.temperature_2m_min[0];
+  if(![c.temperature_2m,hi,lo].every(Number.isFinite)||body.current_units.temperature_2m!=='°F')throw Error('Missing weather data');
+  return {temp:Math.round(c.temperature_2m)+'°',sky:condition(c.weather_code),range:'H '+Math.round(hi)+'°   L '+Math.round(lo)+'°'}
+}
+async function readWeather(city){
+  const params=new URLSearchParams({latitude:city.lat,longitude:city.lon,timezone:city.zone,forecast_days:1,
+    current:'temperature_2m,weather_code',daily:'temperature_2m_max,temperature_2m_min',temperature_unit:'fahrenheit'});
+  const result=await fetch('https://api.open-meteo.com/v1/forecast?'+params,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(12000)});
+  if(!result.ok)throw Error('Weather unavailable');
+  return formatReading(await result.json())
+}
 function demo(){
   const text=(x,y,w,h,text,size,props={})=>layer('text',x,y,w,h,{text,size,...props});
-  const rule=y=>layer('box',44,y,872,3);
   const mono={font:'Mono',bold:true};
-  return {version:1,data:{name:'Max',headline:'Out of office.',next:'Coffee with friends',time:'10 AM',note:'A good day to make something.',progress:72},layers:[
-    layer('circle',45,43,26,26,{color:RED}),text(85,38,380,41,'{{name}}   /   DAILY',25,mono),
-    text(492,38,423,41,'{{date}}',25,{...mono,align:'right'}),rule(99),
-    text(36,127,891,150,'{{headline}}',118,{font:'Editorial'}),
-    text(46,288,867,60,'{{note}}',40),rule(393),
-    text(46,428,350,40,'UP NEXT',24,{...mono,color:RED}),
-    text(44,475,660,77,'{{next}}',56,{bold:true}),
-    text(686,475,230,77,'{{time}}',52,{bold:true,color:RED,align:'right'}),
-    layer('meter',46,595,870,26,{color:RED,text:'{{progress}}'})
-  ]}
+  const layers=[];
+  for(const [i,city] of cities.entries()){
+    const y=31+i*295,key=k=>'{{'+city.id+'_'+k+'}}';
+    layers.push(
+      text(44,y,865,38,key('local'),26,mono),
+      text(40,y+57,568,102,city.title,77,{font:'Editorial'}),
+      text(603,y+18,314,152,key('temp'),132,{bold:true,color:RED,align:'right'}),
+      text(46,y+179,490,58,key('sky'),41,{bold:true}),
+      text(529,y+179,382,58,key('range'),33,{...mono,align:'right'}),
+      layer('box',44,y+260,872,3)
+    )
+  }
+  layers.push(text(45,607,870,42,'°F     /     WEATHER BY OPEN-METEO',21,mono));
+  return {version:1,weather:true,data:{la_temp:'—',chi_temp:'—',la_sky:'Awaiting weather',chi_sky:'Awaiting weather',la_range:'',chi_range:''},layers}
+}
+function weatherData(data,readings){
+  const values={...data};
+  for(const {id} of cities)for(const name of ['temp','sky','range'])values[id+'_'+name]=readings[id]?.[name]??(name==='sky'?'Unavailable':'—');
+  return values
 }
 function interpolate(str,data,now=new Date()){
   const d={...data,date:now.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}).toUpperCase(),clock:now.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})};
+  for(const city of cities)if(str.includes('{{'+city.id+'_local}}'))d[city.id+'_local']=localStamp(now,city.zone);
   return String(str).replace(/\{\{([\w.-]+)\}\}/g,(_,k)=> Object.hasOwn(d,k)?String(d[k]):'—')
 }
 const imageCache=new Map();
